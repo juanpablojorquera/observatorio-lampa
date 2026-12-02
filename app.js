@@ -346,7 +346,7 @@ function setupEventListeners() {
   const btnPrintFicha = document.getElementById('btn-print-ficha');
   if (btnPrintFicha) {
     btnPrintFicha.addEventListener('click', () => {
-      window.print();
+      printFichaEjecutiva();
     });
   }
 
@@ -434,7 +434,8 @@ function resetFilters() {
   document.getElementById('check-caregiver').checked = false;
   document.getElementById('check-prais').checked = false;
   document.getElementById('check-etnia').checked = false;
-  document.getElementById('table-search-input').value = '';
+  const searchInput = document.getElementById('table-search-input');
+  if (searchInput) searchInput.value = '';
 
   state.activeCohort = null;
   updateCohortUI();
@@ -1793,7 +1794,7 @@ function renderCentrosComparativaChart(agg) {
     if (isFilteredCenter) {
       const secEntries = Object.entries(agg.sectorsYear || {})
         .sort((a, b) => (b[1]['2027'] || 0) - (a[1]['2027'] || 0));
-      labels = secEntries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos / Comunal' : `Sector ${e[0]}`);
+      labels = secEntries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos / Comunal' : (e[0].startsWith('Sector ') ? e[0] : `Sector ${e[0]}`));
       data2026 = secEntries.map(e => e[1]['2026'] || 0);
       data2027 = secEntries.map(e => e[1]['2027'] || 0);
     } else {
@@ -1917,7 +1918,7 @@ function renderSectoresChart(agg) {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8); // Top 8 sectors
 
-    const labels = entries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos / Comunal' : `Sector ${e[0]}`);
+    const labels = entries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos / Comunal' : (e[0].startsWith('Sector ') ? e[0] : `Sector ${e[0]}`));
     const counts = entries.map(e => e[1]);
 
     return {
@@ -2157,7 +2158,7 @@ function renderTramosCentrosStackedChart(agg) {
 
     if (isFilteredCenter) {
       const secKeys = Object.keys(agg.tramosSectores || {});
-      labels = secKeys.map(s => s === 'Sin Datos' ? 'Sin Datos / Comunal' : `Sector ${s}`);
+      labels = secKeys.map(s => s === 'Sin Datos' ? 'Sin Datos / Comunal' : (s.startsWith('Sector ') ? s : `Sector ${s}`));
       getTramoPct = (tramoLetter) => {
         return secKeys.map(s => {
           const tc = agg.tramosSectores[s] || { A: 0, B: 0, C: 0, D: 0, X: 0 };
@@ -2499,7 +2500,7 @@ function renderProgramasCentrosChart(agg) {
 
     if (isFilteredCenter) {
       const secEntries = Object.entries(agg.programasSectores || {});
-      shortLabels = secEntries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos' : `Sector ${e[0]}`);
+      shortLabels = secEntries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos' : (e[0].startsWith('Sector ') ? e[0] : `Sector ${e[0]}`));
       praisData = secEntries.map(e => e[1].prais || 0);
       discData = secEntries.map(e => e[1].discapacidad || 0);
       cuidData = secEntries.map(e => e[1].cuidadores || 0);
@@ -3254,7 +3255,7 @@ function renderComparativaCentrosDeltaChart(comp) {
         const deltaB = (b[1]['27'] || 0) - (b[1]['26'] || 0);
         return deltaB - deltaA;
       });
-      labels = secEntries.map(([sName]) => sName === 'Sin Datos' ? 'Sin Datos / Comunal' : `Sector ${sName}`);
+      labels = secEntries.map(([sName]) => sName === 'Sin Datos' ? 'Sin Datos / Comunal' : (sName.startsWith('Sector ') ? sName : `Sector ${sName}`));
       deltas = secEntries.map(([, data]) => (data['27'] || 0) - (data['26'] || 0));
     } else {
       const centers = [
@@ -3485,7 +3486,7 @@ function renderMatrizComparativaTable(dimension) {
         return deltaB - deltaA;
       });
       rows = secEntries.map(([sName, data]) => ({
-        name: sName === 'Sin Datos' ? 'Sin Datos / Comunal' : `Sector ${sName}`,
+        name: sName === 'Sin Datos' ? 'Sin Datos / Comunal' : (sName.startsWith('Sector ') ? sName : `Sector ${sName}`),
         v26: data['26'] || 0,
         v27: data['27'] || 0
       }));
@@ -3873,6 +3874,7 @@ window.exportChartPNG = function(canvasId, title) {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '');
+      a.href = url;
       a.download = `Lampa_FONASA_${safeTitle}_${new Date().toISOString().slice(0, 10)}.png`;
       document.body.appendChild(a);
       a.click();
@@ -4235,12 +4237,15 @@ function renderFichaContent(centerName) {
   // Sectors list
   const sortedSectors = Object.entries(stats27.sectors)
     .sort((a, b) => b[1] - a[1])
-    .map(([s, cnt]) => `
+    .map(([s, cnt]) => {
+      const sLabel = s === 'Sin Datos' ? 'Sin Datos / Por Asignar' : (s.startsWith('Sector ') ? s : `Sector ${s}`);
+      return `
       <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800">
-        <span class="font-medium text-slate-700 dark:text-slate-300">Sector ${s}</span>
+        <span class="font-medium text-slate-700 dark:text-slate-300">${sLabel}</span>
         <span class="font-mono font-bold text-slate-900 dark:text-white">${formatNum(cnt)} <span class="text-[10px] text-slate-400 font-normal">(${((cnt / tot27) * 100).toFixed(1)}%)</span></span>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
   // Tailored recommendations
   const recs = [];
@@ -4452,10 +4457,664 @@ function renderFichaContent(centerName) {
 }
 
 
+// ==========================================
+// MOTOR DE IMPRESIÓN Y EXPORTACIÓN PDF EJECUTIVA
+// ==========================================
+
+function formatSectorDisplay(s) {
+  if (!s || s === 'Sin Datos') return 'Sin Datos / Por Asignar';
+  return s.startsWith('Sector ') ? s : `Sector ${s}`;
+}
+
+function getActiveFilterSummaryText() {
+  const f = state.filters || {};
+  const parts = [];
+  parts.push(`Año: ${f.year === 'ALL' ? '2026 + 2027' : (f.year || '2027')}`);
+  parts.push(`Establecimiento: ${f.center === 'ALL' ? 'Todos (Comuna de Lampa)' : getShortCenterName(f.center)}`);
+  if (f.sector && f.sector !== 'ALL') parts.push(`Sector: ${formatSectorDisplay(f.sector)}`);
+  if (f.gender && f.gender !== 'ALL') parts.push(`Género: ${f.gender}`);
+  if (f.tramo && f.tramo !== 'ALL') parts.push(`Tramo FONASA: ${f.tramo}`);
+  if (f.ageGroups && f.ageGroups.length > 0) parts.push(`Edad: ${f.ageGroups.join(', ')}`);
+  if (f.nationality && f.nationality !== 'ALL') parts.push(`Nacionalidad: ${f.nationality}`);
+  if (f.disability) parts.push('Discapacidad: Sí');
+  if (f.caregiver) parts.push('Cuidador: Sí');
+  if (f.prais) parts.push('PRAIS: Sí');
+  if (f.etnia) parts.push('Pueblos Originarios: Sí');
+  if (state.activeCohort) parts.push(`Cohorte Activa: ${state.activeCohort}`);
+  return parts.join('  •  ');
+}
+
+function captureCanvasWithWhiteBg(canvas) {
+  if (!canvas || canvas.width === 0 || canvas.height === 0) return null;
+  const off = document.createElement('canvas');
+  off.width = canvas.width;
+  off.height = canvas.height;
+  const ctx = off.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, off.width, off.height);
+  ctx.drawImage(canvas, 0, 0);
+  return off.toDataURL('image/png', 1.0);
+}
+
+let _printRestoreState = null;
+
+function prepareDocumentForNativePrint(isFichaModal) {
+  const wasDark = document.documentElement.classList.contains('dark');
+  const snapshots = [];
+
+  if (wasDark) {
+    document.documentElement.classList.remove('dark');
+  }
+
+  // Convert visible Chart.js canvases into crisp PNG images so browsers never print blank canvases
+  if (!isFichaModal) {
+    const activeTab = document.querySelector('.tab-content:not(.hidden)');
+    const canvases = activeTab ? activeTab.querySelectorAll('canvas') : [];
+    canvases.forEach(canvas => {
+      try {
+        const dataUrl = captureCanvasWithWhiteBg(canvas);
+        if (!dataUrl) return;
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        img.className = 'print-chart-img';
+        img.alt = 'Gráfico estadístico';
+        canvas.classList.add('print-replaced');
+        canvas.parentNode.insertBefore(img, canvas.nextSibling);
+        snapshots.push({ canvas, img });
+      } catch (err) {
+        console.warn('Could not snapshot canvas for print:', err);
+      }
+    });
+
+    // Inject print-only executive filter metadata bar
+    let printMeta = document.getElementById('print-only-meta-banner');
+    if (!printMeta) {
+      printMeta = document.createElement('div');
+      printMeta.id = 'print-only-meta-banner';
+      printMeta.className = 'print-only-block mb-4 p-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs';
+      const mainEl = document.querySelector('main');
+      if (mainEl) mainEl.insertBefore(printMeta, mainEl.firstChild);
+    }
+    const today = new Date().toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' });
+    printMeta.innerHTML = `
+      <div class="font-bold text-sm text-blue-800">Observatorio de Población Validada FONASA • Red de Salud Municipal de Lampa</div>
+      <div class="text-[11px] text-slate-600 mt-0.5">${getActiveFilterSummaryText()}</div>
+      <div class="text-[10px] text-slate-500 mt-1">Generado: ${today} • Portal Estadístico Anonimizado (Ley 19.628 / Ley 21.719)</div>
+    `;
+  }
+
+  _printRestoreState = { wasDark, snapshots };
+}
+
+function restoreDocumentAfterNativePrint() {
+  if (!_printRestoreState) return;
+  const { wasDark, snapshots } = _printRestoreState;
+  _printRestoreState = null;
+
+  snapshots.forEach(({ canvas, img }) => {
+    canvas.classList.remove('print-replaced');
+    if (img && img.parentNode) img.parentNode.removeChild(img);
+  });
+
+  if (wasDark) {
+    document.documentElement.classList.add('dark');
+  }
+}
+
+window.addEventListener('afterprint', restoreDocumentAfterNativePrint);
+
+function printExecutiveReport() {
+  try {
+    document.body.classList.remove('modal-ficha-open');
+    prepareDocumentForNativePrint(false);
+    setTimeout(() => {
+      window.print();
+      setTimeout(restoreDocumentAfterNativePrint, 1500);
+    }, 120);
+  } catch (err) {
+    console.error('Error printing executive report:', err);
+    restoreDocumentAfterNativePrint();
+    showToast('No se pudo abrir el diálogo de impresión. Usa "Informe PDF" para descargar el reporte.', '⚠️');
+  }
+}
+
+function printFichaEjecutiva() {
+  try {
+    document.body.classList.add('modal-ficha-open');
+    prepareDocumentForNativePrint(true);
+    setTimeout(() => {
+      window.print();
+      setTimeout(restoreDocumentAfterNativePrint, 1500);
+    }, 120);
+  } catch (err) {
+    console.error('Error printing Ficha:', err);
+    restoreDocumentAfterNativePrint();
+    showToast('No se pudo imprimir directamente. Usa "Descargar PDF".', '⚠️');
+  }
+}
+
+function downloadExecutivePDF() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showToast('Generador PDF cargando; abriendo impresión nativa...', 'ℹ️');
+    printExecutiveReport();
+    return;
+  }
+
+  const agg = state.currentAgg;
+  if (!agg || agg.total === 0) {
+    showToast('No hay datos cargados para generar el informe PDF.', '⚠️');
+    return;
+  }
+
+  try {
+    showToast('Generando Informe Ejecutivo PDF...', '📄');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 14;
+    const contentW = pageW - margin * 2;
+    const today = new Date().toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' });
+    const f = state.filters || {};
+
+    // Top Institutional Banner
+    doc.setFillColor(30, 58, 138);
+    doc.rect(0, 0, pageW, 28, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('OBSERVATORIO DE POBLACIÓN VALIDADA FONASA (2026 - 2027)', margin, 11);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.text('Red de Salud Municipal de Lampa • Atención Primaria de Salud (APS)', margin, 17.5);
+    doc.setFontSize(8);
+    doc.setTextColor(191, 219, 254);
+    doc.text(`Informe Ejecutivo Oficial  |  Generado: ${today}  |  Datos Anonimizados (Ley 21.719)`, margin, 23.5);
+
+    let y = 34;
+
+    // Active Filters Box
+    doc.setFillColor(241, 245, 249);
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(margin, y, contentW, 13, 2, 2, 'FD');
+    doc.setTextColor(30, 41, 59);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.text('FILTROS APLICADOS:', margin + 3, y + 5);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    const filterLines = doc.splitTextToSize(getActiveFilterSummaryText(), contentW - 6);
+    doc.text(filterLines.slice(0, 2), margin + 3, y + 9.5);
+    y += 18;
+
+    // KPI Summary Cards (2x3 Grid)
+    const tot = agg.total || 1;
+    const kpiItems = [
+      { label: 'TOTAL VALIDADOS', val: formatNum(agg.total), sub: `Año ${f.year === 'ALL' ? '2026+2027' : f.year}`, color: [37, 99, 235] },
+      { label: 'DISTRIBUCIÓN GÉNERO', val: `${((agg.mujeres / tot) * 100).toFixed(1)}% M / ${((agg.hombres / tot) * 100).toFixed(1)}% H`, sub: `${formatNum(agg.mujeres)} M | ${formatNum(agg.hombres)} H`, color: [219, 39, 119] },
+      { label: 'FONASA TRAMO A + B', val: formatNum(agg.vulnerables), sub: `${((agg.vulnerables / tot) * 100).toFixed(1)}% del total (A: ${((agg.tramoA / tot) * 100).toFixed(1)}%)`, color: [13, 148, 136] },
+      { label: 'ADULTOS MAYORES (60+)', val: formatNum(agg.adultosMayores), sub: `${((agg.adultosMayores / tot) * 100).toFixed(1)}% del total (80+: ${formatNum(agg.adultos80Plus)})`, color: [217, 119, 6] },
+      { label: 'POBLACIÓN MIGRANTE', val: formatNum(agg.migrantes), sub: `${((agg.migrantes / tot) * 100).toFixed(1)}% del total filtrado`, color: [79, 70, 229] },
+      { label: 'GRUPOS PRIORITARIOS', val: `PRAIS: ${formatNum(agg.prais)}`, sub: `Discap.: ${formatNum(agg.discapacidad)} | Cuid.: ${formatNum(agg.cuidadores)}`, color: [124, 58, 237] }
+    ];
+
+    const cardW = (contentW - 8) / 3;
+    const cardH = 19;
+    kpiItems.forEach((k, idx) => {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      const cx = margin + col * (cardW + 4);
+      const cy = y + row * (cardH + 3.5);
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(cx, cy, cardW, cardH, 2, 2, 'FD');
+      doc.setFillColor(...k.color);
+      doc.rect(cx, cy, 2, cardH, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7);
+      doc.setTextColor(100, 116, 139);
+      doc.text(k.label, cx + 4.5, cy + 5.5);
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text(k.val, cx + 4.5, cy + 12);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(71, 85, 105);
+      doc.text(k.sub, cx + 4.5, cy + 16.5);
+    });
+    y += cardH * 2 + 11;
+
+    // Table 1: Establishments or Sectors (2026 vs 2027)
+    const isFilteredCenter = f.center && f.center !== 'ALL';
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(isFilteredCenter ? `1. Distribución por Sector — ${getShortCenterName(f.center)}` : '1. Distribución por Establecimiento de Salud (2026 vs 2027)', margin, y);
+    y += 3;
+
+    let table1Rows = [];
+    if (isFilteredCenter) {
+      const secEntries = Object.entries(agg.sectorsYear || {}).sort((a, b) => (b[1]['2027'] || 0) - (a[1]['2027'] || 0));
+      table1Rows = secEntries.map(([sName, vals]) => {
+        const v26 = vals['2026'] || 0;
+        const v27 = vals['2027'] || 0;
+        const diff = v27 - v26;
+        const pct = v26 > 0 ? `${diff >= 0 ? '+' : ''}${((diff / v26) * 100).toFixed(1)}%` : 'Nuevo';
+        return [formatSectorDisplay(sName), formatNum(v26), formatNum(v27), `${diff >= 0 ? '+' : ''}${formatNum(diff)}`, pct];
+      });
+    } else {
+      const centerOrder = [
+        'Centro de Salud Familiar  José Bauza Frau',
+        'Centro de Salud Familiar Batuco',
+        'Posta de Salud Rural Juan Pablo II de Lampa',
+        'Centro Comunitario de Salud Familiar Sol de Septiembre',
+        'Centro Comunitario de Salud Familiar Batuco'
+      ];
+      let sum26 = 0, sum27 = 0;
+      centerOrder.forEach(cKey => {
+        const v26 = agg.centers[cKey]?.['2026'] || 0;
+        const v27 = agg.centers[cKey]?.['2027'] || 0;
+        sum26 += v26; sum27 += v27;
+        const diff = v27 - v26;
+        const pct = v26 > 0 ? `${diff >= 0 ? '+' : ''}${((diff / v26) * 100).toFixed(2)}%` : '-';
+        table1Rows.push([getShortCenterName(cKey), formatNum(v26), formatNum(v27), `${diff >= 0 ? '+' : ''}${formatNum(diff)}`, pct]);
+      });
+      const totDiff = sum27 - sum26;
+      const totPct = sum26 > 0 ? `${totDiff >= 0 ? '+' : ''}${((totDiff / sum26) * 100).toFixed(2)}%` : '-';
+      table1Rows.push(['TOTAL COMUNAL LAMPA', formatNum(sum26), formatNum(sum27), `${totDiff >= 0 ? '+' : ''}${formatNum(totDiff)}`, totPct]);
+    }
+
+    doc.autoTable({
+      startY: y,
+      head: [[isFilteredCenter ? 'Sector Territorial' : 'Establecimiento de Salud', 'Validados 2026', 'Validados 2027', 'Variación Neta', 'Variación %']],
+      body: table1Rows,
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 8, cellPadding: 2.2 },
+      headStyles: { fillColor: [30, 58, 138], textColor: 255, fontStyle: 'bold' },
+      columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
+      didParseCell: (data) => {
+        if (data.section === 'body' && data.row.raw[0] === 'TOTAL COMUNAL LAMPA') {
+          data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.fillColor = [241, 245, 249];
+        }
+      }
+    });
+    y = doc.lastAutoTable.finalY + 8;
+
+    // Table 2: FONASA Tramos
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text('2. Estructura por Tramo FONASA', margin, y);
+    y += 3;
+
+    const tramosRows = [
+      ['Tramo A (Carente de recursos / Gratuidad 100%)', formatNum(agg.tramoA), formatPct(agg.tramoA, tot)],
+      ['Tramo B (Ingresos menores / Gratuidad 100%)', formatNum(agg.tramoB), formatPct(agg.tramoB, tot)],
+      ['Tramo C (Ingresos medios)', formatNum(agg.tramoC), formatPct(agg.tramoC, tot)],
+      ['Tramo D (Ingresos superiores)', formatNum(agg.tramoD), formatPct(agg.tramoD, tot)],
+      ['Tramo X (Previsión en trámite / Sin clasificar)', formatNum(agg.tramoX), formatPct(agg.tramoX, tot)],
+      ['TOTAL', formatNum(agg.total), '100.0%']
+    ];
+
+    doc.autoTable({
+      startY: y,
+      head: [['Tramo FONASA', 'Población', '% del Total']],
+      body: tramosRows,
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 8, cellPadding: 2.2 },
+      headStyles: { fillColor: [13, 148, 136], textColor: 255, fontStyle: 'bold' },
+      columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } },
+      didParseCell: (data) => {
+        if (data.section === 'body' && data.row.raw[0] === 'TOTAL') {
+          data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.fillColor = [241, 245, 249];
+        }
+      }
+    });
+    y = doc.lastAutoTable.finalY + 8;
+
+    // Embed live charts from the active tab (high-res white background)
+    const activeTab = document.querySelector('.tab-content:not(.hidden)');
+    const canvases = activeTab ? Array.from(activeTab.querySelectorAll('canvas')).filter(c => c.width > 0 && c.height > 0) : [];
+    if (canvases.length > 0) {
+      if (y > pageH - 85) {
+        doc.addPage();
+        y = 18;
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text('3. Gráficos de la Vista Activa', margin, y);
+      y += 4;
+
+      canvases.slice(0, 4).forEach((canvas) => {
+        const imgUrl = captureCanvasWithWhiteBg(canvas);
+        if (!imgUrl) return;
+        const cardEl = canvas.closest('.rounded-2xl');
+        const headingEl = cardEl ? cardEl.querySelector('h3, h4') : null;
+        const chartTitle = headingEl ? headingEl.textContent.trim() : 'Gráfico Estadístico';
+        const aspect = canvas.height / canvas.width;
+        const imgW = Math.min(contentW, 175);
+        const imgH = Math.min(82, imgW * aspect);
+
+        if (y + imgH + 12 > pageH - 15) {
+          doc.addPage();
+          y = 18;
+        }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(51, 65, 85);
+        doc.text(chartTitle, margin, y + 3);
+        y += 5;
+        doc.setDrawColor(226, 232, 240);
+        doc.addImage(imgUrl, 'PNG', margin, y, imgW, imgH);
+        doc.rect(margin, y, imgW, imgH);
+        y += imgH + 6;
+      });
+    }
+
+    // Page for Demographic Pyramid (18 groups)
+    doc.addPage();
+    y = 18;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text('4. Pirámide Demográfica Oficial (18 Grupos Etarios)', margin, y);
+    y += 3;
+
+    const pyrRows = AGE_BRACKETS.map(brk => {
+      const m = agg.pyramid[brk]?.M || 0;
+      const h = agg.pyramid[brk]?.H || 0;
+      const t = m + h;
+      return [brk, formatNum(m), formatNum(h), formatNum(t), formatPct(t, tot)];
+    });
+    pyrRows.push(['TOTAL', formatNum(agg.mujeres), formatNum(agg.hombres), formatNum(agg.total), '100.0%']);
+
+    doc.autoTable({
+      startY: y,
+      head: [['Grupo Etario', 'Mujeres', 'Hombres', 'Total', '%']],
+      body: pyrRows,
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 7.8, cellPadding: 1.9 },
+      headStyles: { fillColor: [79, 70, 229], textColor: 255, fontStyle: 'bold' },
+      columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
+      didParseCell: (data) => {
+        if (data.section === 'body' && data.row.raw[0] === 'TOTAL') {
+          data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.fillColor = [241, 245, 249];
+        }
+      }
+    });
+
+    // Footer on every page
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= pageCount; p++) {
+      doc.setPage(p);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.setTextColor(148, 163, 184);
+      doc.text('Red de Salud Municipal de Lampa • Observatorio Población Validada FONASA • Datos Anonimizados (Ley 21.719)', margin, pageH - 7);
+      doc.text(`Página ${p} de ${pageCount}`, pageW - margin, pageH - 7, { align: 'right' });
+    }
+
+    const centerSlug = isFilteredCenter ? `_${getShortCenterName(f.center).replace(/[^a-zA-Z0-9]+/g, '_')}` : '_Comunal';
+    const fileName = `Informe_Ejecutivo_FONASA_Lampa_${f.year || '2027'}${centerSlug}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    doc.save(fileName);
+    showToast(`Informe PDF descargado: ${fileName}`, '✅');
+  } catch (err) {
+    console.error('Error generating Executive PDF:', err);
+    showToast('Error al generar PDF: ' + err.message, '❌');
+  }
+}
+
+function downloadFichaPDF() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    printFichaEjecutiva();
+    return;
+  }
+
+  const select = document.getElementById('select-ficha-center');
+  const centerName = (select && select.value) || 'Centro de Salud Familiar  José Bauza Frau';
+  const raw = state.rawData || [];
+  if (raw.length === 0) {
+    showToast('No hay datos cargados para generar la Ficha PDF.', '⚠️');
+    return;
+  }
+
+  try {
+    showToast('Generando Ficha Ejecutiva PDF...', '📄');
+    let tot26 = 0, tot27 = 0, totalComunal27 = 0;
+    let mujeres = 0, hombres = 0, tA = 0, tB = 0, tC = 0, tD = 0, tX = 0;
+    let sumAge = 0, inf09 = 0, jov1019 = 0, adu2059 = 0, may60 = 0, may80 = 0;
+    let mig = 0, disc = 0, cuid = 0, prais = 0, etnias = 0;
+    const sectors = {}, nations = {};
+
+    for (let i = 0; i < raw.length; i++) {
+      const it = raw[i];
+      const w = it.w || 1;
+      if (it.y === '2027') totalComunal27 += w;
+      if (it.c !== centerName) continue;
+      if (it.y === '2026') {
+        tot26 += w;
+      } else if (it.y === '2027') {
+        tot27 += w;
+        if (it.g === 'MUJER') mujeres += w;
+        else if (it.g === 'HOMBRE') hombres += w;
+        if (it.t === 'A') tA += w;
+        else if (it.t === 'B') tB += w;
+        else if (it.t === 'C') tC += w;
+        else if (it.t === 'D') tD += w;
+        else tX += w;
+        sumAge += it.e * w;
+        if (it.e <= 9) inf09 += w;
+        else if (it.e <= 19) jov1019 += w;
+        else if (it.e <= 59) adu2059 += w;
+        else may60 += w;
+        if (it.e >= 80) may80 += w;
+        const isMig = it.n && it.n !== 'Chile' && it.n !== 'Desconocido' && it.n !== 'Sin Datos';
+        if (isMig) {
+          mig += w;
+          nations[it.n] = (nations[it.n] || 0) + w;
+        }
+        if (it.d) disc += w;
+        if (it.cd) cuid += w;
+        if (it.p) prais += w;
+        if (it.et && it.et !== 'No tiene' && it.et !== 'Sin Datos' && it.et !== 'No responde') etnias += w;
+        const s = it.s || 'Sin Datos';
+        sectors[s] = (sectors[s] || 0) + w;
+      }
+    }
+
+    const denom = tot27 || 1;
+    const deltaAbs = tot27 - tot26;
+    const deltaPct = tot26 > 0 ? ((deltaAbs / tot26) * 100).toFixed(2) : '0.00';
+    const shareComunal = totalComunal27 > 0 ? ((tot27 / totalComunal27) * 100).toFixed(1) : '0.0';
+    const avgAge = (sumAge / denom).toFixed(1);
+    const pctA = (tA / denom) * 100;
+    const pct60 = (may60 / denom) * 100;
+    const pctInf = (inf09 / denom) * 100;
+    const pctMig = (mig / denom) * 100;
+    const pctDisc = (disc / denom) * 100;
+    const vulScore = ((pctA * 0.35) + (pct60 * 0.25) + (pctInf * 0.20) + (pctMig * 0.15) + (pctDisc * 0.05)).toFixed(1);
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 14;
+    const contentW = pageW - margin * 2;
+    const today = new Date().toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    // Header
+    doc.setFillColor(30, 58, 138);
+    doc.rect(0, 0, pageW, 28, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13.5);
+    doc.text(`FICHA EJECUTIVA: ${getShortCenterName(centerName).toUpperCase()}`, margin, 11);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text(`${centerName}  •  Red de Salud Municipal de Lampa`, margin, 17.5);
+    doc.setFontSize(8);
+    doc.setTextColor(191, 219, 254);
+    doc.text(`Validados 2027: ${formatNum(tot27)} (${shareComunal}% comunal)  |  Generado: ${today}`, margin, 23.5);
+
+    let y = 35;
+
+    // 4 KPIs row
+    const kpis = [
+      { l: 'CRECIMIENTO 26→27', v: `${deltaAbs >= 0 ? '+' : ''}${formatNum(deltaAbs)} (${deltaAbs >= 0 ? '+' : ''}${deltaPct}%)`, s: `${formatNum(tot26)} -> ${formatNum(tot27)}` },
+      { l: 'ÍNDICE VULNERABILIDAD', v: `${vulScore} pts`, s: 'Modelo Multicriterio APS' },
+      { l: 'EDAD PROMEDIO EST.', v: `${avgAge} años`, s: `60+: ${formatNum(may60)} | 80+: ${formatNum(may80)}` },
+      { l: 'GÉNERO (M / H)', v: `${((mujeres / denom) * 100).toFixed(1)}% / ${((hombres / denom) * 100).toFixed(1)}%`, s: `${formatNum(mujeres)} M | ${formatNum(hombres)} H` }
+    ];
+    const cw = (contentW - 9) / 4;
+    kpis.forEach((k, idx) => {
+      const cx = margin + idx * (cw + 3);
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(cx, y, cw, 18, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(k.l, cx + 2.5, y + 5);
+      doc.setFontSize(9.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(k.v, cx + 2.5, y + 11.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(k.s, cx + 2.5, y + 16);
+    });
+    y += 24;
+
+    // Tramos FONASA
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(15, 23, 42);
+    doc.text('1. Perfil Previsional FONASA (2027)', margin, y);
+    y += 3;
+    doc.autoTable({
+      startY: y,
+      head: [['Tramo', 'Inscritos 2027', '% del Centro']],
+      body: [
+        ['Tramo A', formatNum(tA), formatPct(tA, denom)],
+        ['Tramo B', formatNum(tB), formatPct(tB, denom)],
+        ['Tramo C', formatNum(tC), formatPct(tC, denom)],
+        ['Tramo D', formatNum(tD), formatPct(tD, denom)],
+        ['Tramo X', formatNum(tX), formatPct(tX, denom)],
+        ['TOTAL', formatNum(tot27), '100.0%']
+      ],
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 8, cellPadding: 2 },
+      headStyles: { fillColor: [37, 99, 235], textColor: 255 },
+      columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } }
+    });
+    y = doc.lastAutoTable.finalY + 7;
+
+    // Sectores & Estructura Etaria
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('2. Distribución por Sector Territorial (2027)', margin, y);
+    y += 3;
+    const secRows = Object.entries(sectors)
+      .sort((a, b) => b[1] - a[1])
+      .map(([s, cnt]) => [formatSectorDisplay(s), formatNum(cnt), formatPct(cnt, denom)]);
+    doc.autoTable({
+      startY: y,
+      head: [['Sector', 'Inscritos 2027', '%']],
+      body: secRows,
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 8, cellPadding: 2 },
+      headStyles: { fillColor: [13, 148, 136], textColor: 255 },
+      columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } }
+    });
+    y = doc.lastAutoTable.finalY + 7;
+
+    // Estructura Etaria y Programas Prioritarios
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('3. Ciclos Vitales y Programas Prioritarios (2027)', margin, y);
+    y += 3;
+    const topNations = Object.entries(nations).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, c]) => `${p} (${formatNum(c)})`).join(', ') || 'Sin registro';
+    doc.autoTable({
+      startY: y,
+      head: [['Indicador', 'Cantidad', '% / Detalle']],
+      body: [
+        ['Infancia (0 - 9 años)', formatNum(inf09), formatPct(inf09, denom)],
+        ['Adolescencia (10 - 19 años)', formatNum(jov1019), formatPct(jov1019, denom)],
+        ['Adultez (20 - 59 años)', formatNum(adu2059), formatPct(adu2059, denom)],
+        ['Adultos Mayores (60+ años)', formatNum(may60), `${formatPct(may60, denom)} (80+: ${formatNum(may80)})`],
+        ['Población Migrante', formatNum(mig), `${formatPct(mig, denom)} • Top: ${topNations}`],
+        ['Personas con Discapacidad', formatNum(disc), formatPct(disc, denom)],
+        ['Cuidadores Acreditados', formatNum(cuid), disc > 0 ? `Brecha sin cuidador: ${formatNum(Math.max(0, disc - cuid))}` : '-'],
+        ['Beneficiarios PRAIS', formatNum(prais), formatPct(prais, denom)],
+        ['Pueblos Originarios', formatNum(etnias), formatPct(etnias, denom)]
+      ],
+      margin: { left: margin, right: margin },
+      styles: { fontSize: 8, cellPadding: 2 },
+      headStyles: { fillColor: [79, 70, 229], textColor: 255 },
+      columnStyles: { 1: { halign: 'right' } }
+    });
+    y = doc.lastAutoTable.finalY + 7;
+
+    // Strategic Recommendations
+    const recs = [];
+    if (pctA >= 35) recs.push(`Vulnerabilidad Socioeconómica Alta (${pctA.toFixed(1)}% Tramo A): Priorizar canasta GES gratuita, fármacos crónicos y asistencia social.`);
+    if (pct60 >= 16) recs.push(`Envejecimiento Acelerado (${pct60.toFixed(1)}% Adultos Mayores): Reforzar MAS-AMA, EMPAM periódico y búsqueda de postrados.`);
+    if (pctMig >= 14) recs.push(`Interculturalidad Relevante (${pctMig.toFixed(1)}% Migrantes): Mantener facilitadores lingüísticos y regularización de Tramo X.`);
+    if (disc > 0 && cuid < disc * 0.3) recs.push(`Brecha de Cuidados: ${formatNum(disc - cuid)} personas con discapacidad sin cuidador acreditado; impulsar certificación.`);
+    if (recs.length === 0) recs.push('Monitoreo Rutinario: Mantener cobertura de controles preventivos infantiles, EMPA/EMPAM y salud cardiovascular.');
+
+    if (y + 28 > pageH - 12) {
+      doc.addPage();
+      y = 18;
+    }
+    doc.setFillColor(239, 246, 255);
+    doc.setDrawColor(147, 197, 253);
+    const recText = recs.map(r => `• ${r}`).join('\n');
+    const wrappedRecs = doc.splitTextToSize(recText, contentW - 8);
+    const boxH = Math.max(18, wrappedRecs.length * 4.5 + 10);
+    doc.roundedRect(margin, y, contentW, boxH, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(30, 58, 138);
+    doc.text('FOCOS ESTRATÉGICOS APS RECOMENDADOS:', margin + 4, y + 6);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(30, 41, 59);
+    doc.text(wrappedRecs, margin + 4, y + 11);
+
+    // Footer
+    const pCount = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= pCount; p++) {
+      doc.setPage(p);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.setTextColor(148, 163, 184);
+      doc.text('Municipalidad de Lampa • Dirección de Salud • Ficha Técnica Anonimizada (Ley 21.719)', margin, pageH - 7);
+      doc.text(`Página ${p} de ${pCount}`, pageW - margin, pageH - 7, { align: 'right' });
+    }
+
+    const safeCenter = getShortCenterName(centerName).replace(/[^a-zA-Z0-9]+/g, '_');
+    const fileName = `Ficha_Ejecutiva_${safeCenter}_2027_${new Date().toISOString().slice(0, 10)}.pdf`;
+    doc.save(fileName);
+    showToast(`Ficha PDF descargada: ${fileName}`, '✅');
+  } catch (err) {
+    console.error('Error generating Ficha PDF:', err);
+    showToast('Error al generar Ficha PDF: ' + err.message, '❌');
+  }
+}
+
 // Minimal Safe Global Window Bindings (Zero individual data/export functions exposed)
 window.switchTab = switchTab;
 window.updateSimuladorCalculations = updateSimuladorCalculations;
 window.renderActiveTab = renderActiveTab;
 window.renderFamiliasModule = renderFamiliasModule;
 window.exportRecuentoFamiliasCSV = exportRecuentoFamiliasCSV;
+window.printExecutiveReport = printExecutiveReport;
+window.printFichaEjecutiva = printFichaEjecutiva;
+window.downloadExecutivePDF = downloadExecutivePDF;
+window.downloadFichaPDF = downloadFichaPDF;
 })();

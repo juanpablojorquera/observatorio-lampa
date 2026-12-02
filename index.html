@@ -36,9 +36,11 @@
     }
   </script>
 
-  <!-- Chart.js 4 & PapaParse -->
+  <!-- Chart.js 4, PapaParse & jsPDF (Executive Vector PDF Export) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
   <!-- Cache Control (Prevent stale browser caches) -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -46,10 +48,10 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- Preloaded Official Anonymized Aggregated Statistical Cube (Zero individual rows) -->
-  <script src="data.js?v=20261202_1225"></script>
+  <script src="data.js?v=20261202_1315"></script>
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261202_1225">
+  <link rel="stylesheet" href="styles.css?v=20261202_1315">
 </head>
 <body class="h-full bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
@@ -139,12 +141,20 @@
             <span class="hidden sm:inline">Ficha de Centro</span>
           </button>
 
-          <!-- Print / PDF Report Button -->
-          <button onclick="window.print()" title="Imprimir informe ejecutivo o guardar en PDF" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition shadow-sm">
+          <!-- Download Executive PDF Report Button -->
+          <button id="btn-download-pdf" type="button" onclick="window.downloadExecutivePDF()" title="Descargar informe ejecutivo completo en formato PDF" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <span class="hidden sm:inline">Informe PDF</span>
+          </button>
+
+          <!-- Native Print Button -->
+          <button id="btn-print-dashboard" type="button" onclick="window.printExecutiveReport()" title="Imprimir vista actual directamente en papel o PDF del navegador" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition shadow-sm">
             <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
             </svg>
-            <span class="hidden sm:inline">Informe PDF</span>
+            <span class="hidden lg:inline">Imprimir</span>
           </button>
 
           <!-- Dark/Light Theme Toggle -->
@@ -1788,12 +1798,20 @@
             <option value="Centro Comunitario de Salud Familiar Batuco">CECOSF Batuco</option>
           </select>
 
-          <!-- Print / Export PDF -->
-          <button id="btn-print-ficha" title="Imprimir ficha o guardar como PDF" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+          <!-- Download Ficha PDF -->
+          <button id="btn-download-ficha-pdf" type="button" onclick="window.downloadFichaPDF()" title="Descargar Ficha Ejecutiva en formato PDF" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <span>Descargar PDF</span>
+          </button>
+
+          <!-- Native Print Ficha -->
+          <button id="btn-print-ficha" type="button" title="Imprimir ficha en papel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
             </svg>
-            <span>Imprimir / PDF</span>
+            <span>Imprimir</span>
           </button>
 
           <!-- Close Modal -->
@@ -1820,6 +1838,6 @@
   </div>
 
     <!-- Application Logic Script -->
-  <script src="app.js?v=20261202_1225"></script>
+  <script src="app.js?v=20261202_1315"></script>
 </body>
 </html>

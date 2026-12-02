@@ -85,77 +85,150 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
+/* Print-only helper elements */
+.print-only-block {
+  display: none;
+}
+
+.print-chart-img {
+  display: none;
+}
+
 /* Print Styles for Executive Reporting */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
 @media print {
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
-  
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  #dashboard-container,
+  main {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    padding: 0 !important;
+  }
+
+  canvas.print-replaced {
+    display: none !important;
+  }
+
+  .print-chart-img {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 260px !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+  }
+
+  .print-only-block {
+    display: block !important;
+  }
+
   /* When Ficha modal is open, print ONLY the ficha */
   body.modal-ficha-open #dashboard-container,
   body.modal-ficha-open #header-controls,
   body.modal-ficha-open #filter-panel,
   body.modal-ficha-open #modal-ficha-controls,
+  body.modal-ficha-open #loading-overlay,
   body.modal-ficha-open #toast-notification {
     display: none !important;
   }
 
   body.modal-ficha-open #modal-ficha-centro {
     position: static !important;
+    inset: auto !important;
     display: block !important;
-    background: transparent !important;
+    background: #ffffff !important;
     padding: 0 !important;
     margin: 0 !important;
+    height: auto !important;
+    max-height: none !important;
     overflow: visible !important;
   }
 
   body.modal-ficha-open #modal-ficha-dialog {
     border: none !important;
     box-shadow: none !important;
+    height: auto !important;
     max-height: none !important;
     width: 100% !important;
     max-width: 100% !important;
+    display: block !important;
     overflow: visible !important;
+    background: #ffffff !important;
   }
 
   body.modal-ficha-open #ficha-printable-area {
     padding: 0 !important;
     margin: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #0f172a !important;
   }
 
   /* Default dashboard print rules (when ficha is NOT open) */
   body:not(.modal-ficha-open) .no-print,
   body:not(.modal-ficha-open) #header-controls,
   body:not(.modal-ficha-open) #filter-panel,
+  body:not(.modal-ficha-open) #cohort-monitor-bar,
   body:not(.modal-ficha-open) #data-source-modal,
   body:not(.modal-ficha-open) #tabs-navigation,
   body:not(.modal-ficha-open) #modal-ficha-centro,
-  body:not(.modal-ficha-open) .chart-export-btn {
-    display: none !important;
-  }
-  
+  body:not(.modal-ficha-open) .chart-export-btn,
   body:not(.modal-ficha-open) #loading-overlay,
   body:not(.modal-ficha-open) #toast-notification {
     display: none !important;
   }
 
+  body:not(.modal-ficha-open) header {
+    position: static !important;
+    border-bottom: 2px solid #2563eb !important;
+    background: #ffffff !important;
+  }
+
   body:not(.modal-ficha-open) .tab-content.hidden {
     display: none !important;
   }
-  
+
   body:not(.modal-ficha-open) .tab-content:not(.hidden) {
     display: block !important;
   }
-  
-  body:not(.modal-ficha-open) .card, 
-  body:not(.modal-ficha-open) .glass-panel {
-    border: 1px solid #cbd5e1 !important;
+
+  .rounded-2xl,
+  .card,
+  .glass-panel,
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .shadow-sm,
+  .shadow-md,
+  .shadow-lg,
+  .shadow-xl,
+  .shadow-2xl {
     box-shadow: none !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
   }
 }
 
