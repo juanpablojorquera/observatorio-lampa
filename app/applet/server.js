@@ -5,9 +5,10 @@ import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, "..", "..");
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 app.use(compression({ threshold: 1024, level: 6 }));
 
@@ -20,13 +21,32 @@ app.use((req, res, next) => {
   next();
 });
 
-// Block any attempt to access raw CSV/microdata endpoints
+// Block any attempt to access raw CSV/microdata endpoints or internal server/config files
+const BLOCKED_EXACT = new Set([
+  "/api/data",
+  "/api/sync",
+  "/public/data.json",
+  "/server.js",
+  "/package.json",
+  "/bun.lock",
+  "/iniciar_servidor.command",
+  "/metadata.json",
+  "/readme.md",
+  "/.gitignore"
+]);
+
 app.use((req, res, next) => {
   const p = req.path.toLowerCase();
-  if (p.endsWith(".csv") || p === "/api/data" || p === "/api/sync" || p === "/public/data.json") {
+  if (
+    p.endsWith(".csv") ||
+    p.startsWith("/app/") ||
+    p.startsWith("/.git") ||
+    p.startsWith("/.aistudio") ||
+    BLOCKED_EXACT.has(p)
+  ) {
     return res.status(403).json({
       error: "Acceso denegado",
-      message: "La extracción de microdatos individuales está bloqueada por política de protección de datos (Ley 19.628 / Ley 21.719)."
+      message: "El acceso a archivos internos o microdatos individuales está bloqueado por política de seguridad y protección de datos (Ley 19.628 / Ley 21.719)."
     });
   }
   next();
@@ -44,12 +64,12 @@ app.get("/api/status", (req, res) => {
   });
 });
 
-// Serve static assets from the current directory
-app.use(express.static(__dirname, { etag: false, maxAge: 0 }));
+// Serve static assets from the project root directory
+app.use(express.static(ROOT_DIR, { etag: false, maxAge: 0 }));
 
 // Fallback to index.html
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  res.sendFile(path.join(ROOT_DIR, "index.html"));
 });
 
 app.listen(PORT, "0.0.0.0", () => {

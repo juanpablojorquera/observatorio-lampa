@@ -191,7 +191,7 @@ body {
   body:not(.modal-ficha-open) .no-print,
   body:not(.modal-ficha-open) #header-controls,
   body:not(.modal-ficha-open) #filter-panel,
-  body:not(.modal-ficha-open) #cohort-monitor-bar,
+  body:not(.modal-ficha-open) #cohorts-monitor-section,
   body:not(.modal-ficha-open) #data-source-modal,
   body:not(.modal-ficha-open) #tabs-navigation,
   body:not(.modal-ficha-open) #modal-ficha-centro,

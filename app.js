@@ -121,6 +121,32 @@ function getShortCenterName(fullName) {
                  .replace('Posta de Salud Rural ', 'PSR ');
 }
 
+function normalizeCenterDisplayName(fullName) {
+  if (!fullName || fullName === 'ALL') return 'Comuna de Lampa';
+  return String(fullName).replace(/\s+/g, ' ').trim();
+}
+
+function formatSectorDisplay(s) {
+  if (!s || s === 'Sin Datos') return 'Sin Datos / Por Asignar';
+  if (s.startsWith('Sector ') || s.startsWith('Sala ')) return s;
+  return `Sector ${s}`;
+}
+
+function isMigrante(nat) {
+  return Boolean(nat && nat !== 'Chile' && nat !== 'Desconocido' && nat !== 'Sin Datos');
+}
+
+function isPuebloOriginario(et) {
+  return Boolean(
+    et &&
+    et !== 'No tiene' &&
+    et !== 'Sin Datos' &&
+    et !== 'No responde' &&
+    et !== 'No sabe' &&
+    et !== 'Otro (Especificar)'
+  );
+}
+
 // Number formatting (Chilean locale: 1.234)
 function formatNum(num) {
   if (num === null || num === undefined || isNaN(num)) return '0';
@@ -178,17 +204,21 @@ function getChartColors() {
 }
 
 function updateChartsTheme() {
+  if (typeof Chart === 'undefined') return;
   const colors = getChartColors();
   Chart.defaults.color = colors.textColor;
   Chart.defaults.borderColor = colors.gridColor;
   
-  Object.values(state.charts).forEach(chart => {
+  Object.entries(state.charts).forEach(([key, chart]) => {
     if (chart && chart.options) {
       if (chart.options.scales) {
         Object.values(chart.options.scales).forEach(scale => {
           if (scale.ticks) scale.ticks.color = colors.textColor;
           if (scale.grid) scale.grid.color = colors.gridColor;
         });
+      }
+      if (key === 'tramosDonut' && chart.data && chart.data.datasets && chart.data.datasets[0]) {
+        chart.data.datasets[0].borderColor = state.theme === 'dark' ? '#0f172a' : '#ffffff';
       }
       chart.update();
     }
@@ -248,8 +278,9 @@ function setupEventListeners() {
     onFilterChange();
   });
 
-  // Multi-select Age Filter Setup
+  // Multi-select Age Filter Setup & Initial Sector Dropdown Sync
   setupAgeMultiSelect();
+  updateSectorFilterOptions();
 
   document.getElementById('filter-nationality').addEventListener('change', (e) => {
     state.filters.nationality = e.target.value;
@@ -389,20 +420,11 @@ function switchTab(tabId) {
     }
   });
 
-  // 3. Immediately render and populate data for the active tab
+  // 3. Immediately render and populate data for the active tab (reflow above guarantees dimensions)
   try {
     renderActiveTab(tabId);
   } catch (err) {
     console.error('Error switching tab to ' + tabId + ':', err);
-  }
-
-  // 4. Double-pass rendering on next animation frame to guarantee Chart.js container dimensions
-  if (typeof requestAnimationFrame !== 'undefined') {
-    requestAnimationFrame(() => {
-      try {
-        renderActiveTab(tabId);
-      } catch (e) {}
-    });
   }
 }
 window.switchTab = switchTab;
@@ -434,8 +456,6 @@ function resetFilters() {
   document.getElementById('check-caregiver').checked = false;
   document.getElementById('check-prais').checked = false;
   document.getElementById('check-etnia').checked = false;
-  const searchInput = document.getElementById('table-search-input');
-  if (searchInput) searchInput.value = '';
 
   state.activeCohort = null;
   updateCohortUI();
@@ -611,11 +631,7 @@ function updateSectorFilterOptions() {
 
   const currentVal = sectorSelect.value;
   sectorSelect.innerHTML = availableSectors.map(sec => {
-    let label = sec;
-    if (sec === 'ALL') label = 'Todos los Sectores';
-    else if (sec === 'Sin Datos') label = 'Sin Datos / Por Asignar';
-    else if (sec.startsWith('Sector ')) label = sec;
-    else label = `Sector ${sec}`;
+    const label = sec === 'ALL' ? 'Todos los Sectores' : formatSectorDisplay(sec);
     return `<option value="${sec}">${label}</option>`;
   }).join('');
 
@@ -791,12 +807,14 @@ function loadPrecomputedSummaryFallback() {
           s: sector,
           g: 'MUJER',
           e: approxAge,
+          b: brk,
           t: tramo,
           n: nat,
           et: et,
           p: (i % 70 === 0),
           d: (i % 65 === 0),
-          cd: (i % 300 === 0)
+          cd: (i % 300 === 0),
+          w: 1
         });
       }
       for (let i = 0; i < counts.H; i++) {
@@ -813,24 +831,27 @@ function loadPrecomputedSummaryFallback() {
           s: sector,
           g: 'HOMBRE',
           e: approxAge,
+          b: brk,
           t: tramo,
           n: nat,
           et: et,
           p: (i % 70 === 0),
           d: (i % 65 === 0),
-          cd: (i % 300 === 0)
+          cd: (i % 300 === 0),
+          w: 1
         });
       }
     });
   });
 
   state.rawData = synthData;
+  state.totalPersons = synthData.length;
   state.dataSourceName = 'Resumen Oficial (Consolidado)';
   precalculateCache(synthData);
   renderComparativaModule();
   updateCohortButtonCounts();
   applyFilters();
-  showToast('Modo Resumen Activo: microdatos oficiales consolidados.', 'ℹ️');
+  showToast('Modo Resumen Activo: cubo estadístico oficial consolidado.', 'ℹ️');
 }
 
 // Precompute and cache cohort counts and center vulnerability stats in a single fast loop
@@ -891,7 +912,7 @@ function precalculateCache(raw) {
     const isInfA = it.e <= 4 && it.t === 'A';
     const isMujerFertil = it.g === 'MUJER' && it.e >= 15 && it.e <= 49;
     const isBrechaCuid = it.d && !it.cd;
-    const isNinoMig = it.e < 10 && it.n !== 'Chile' && it.n !== 'Desconocido' && it.n !== 'Sin Datos' && it.n !== '';
+    const isNinoMig = it.e < 10 && isMigrante(it.n);
     const isTramoX = it.t === 'X';
 
     const countTarget = (bucket) => {
@@ -919,7 +940,7 @@ function precalculateCache(raw) {
       if (it.t === 'A') cs.tramoA += w;
       if (it.e >= 60) cs.adultos60 += w;
       if (it.e < 10) cs.infancia += w;
-      if (it.n !== 'Chile' && it.n !== 'Desconocido' && it.n !== 'Sin Datos' && it.n !== '') cs.migrantes += w;
+      if (isMigrante(it.n)) cs.migrantes += w;
       if (it.d) cs.discapacidad += w;
     }
   }
@@ -927,192 +948,6 @@ function precalculateCache(raw) {
   state.cachedCohortCountsByCenter = cohortCountsByCenter;
   state.cachedCohortCounts = cohortCountsByCenter['ALL'];
   state.cachedVulnerabilityStats = centerStats;
-}
-
-// Parse Raw CSV Text using PapaParse
-function parseCSVText(csvText, sourceName) {
-  showLoading('Analizando Estructura', 'Indexando registros en memoria de alta velocidad...', 70);
-
-  Papa.parse(csvText, {
-    header: true,
-    skipEmptyLines: true,
-    complete: (results) => {
-      processParsedRecords(results.data, sourceName);
-    },
-    error: (err) => {
-      console.error('PapaParse error:', err);
-      hideLoading();
-      alert('Error al procesar el archivo CSV: ' + err.message);
-    }
-  });
-}
-
-function parseCSVFile(file) {
-  showLoading('Leyendo Archivo', `Cargando ${file.name}...`, 30);
-  Papa.parse(file, {
-    header: true,
-    skipEmptyLines: true,
-    complete: (results) => {
-      processParsedRecords(results.data, `Archivo: ${file.name}`);
-    },
-    error: (err) => {
-      console.error('PapaParse file error:', err);
-      hideLoading();
-      alert('Error al leer el archivo: ' + err.message);
-    }
-  });
-}
-
-// Robust extraction of Nº de Ficha from Column M (13th column) or named header
-function extractFichaFromRawRow(r) {
-  if (!r) return '';
-
-  // 1. Direct standard names check
-  const directHeaders = [
-    'Nº DE FICHA',
-    'N° DE FICHA',
-    'Nº FICHA',
-    'N° FICHA',
-    'NUMERO_FICHA',
-    'NUMERO DE FICHA',
-    'NUMERO FICHA',
-    'N_FICHA',
-    'FICHA_FAMILIAR',
-    'FICHA FAMILIAR',
-    'FICHA',
-    'FOLIO'
-  ];
-  for (let i = 0; i < directHeaders.length; i++) {
-    const h = directHeaders[i];
-    if (r[h] !== undefined && r[h] !== null) {
-      const v = String(r[h]).trim();
-      if (v.length > 0) return v;
-    }
-  }
-
-  // 2. Scan all object keys matching 'ficha' (case-insensitive, removing BOM/spaces)
-  const keys = Object.keys(r);
-  for (let k = 0; k < keys.length; k++) {
-    const rawKey = keys[k];
-    const cleanKey = rawKey.trim().toUpperCase().replace(/[\uFEFF\u0000\r\n]/g, '');
-    if (
-      cleanKey === 'Nº DE FICHA' ||
-      cleanKey === 'N° DE FICHA' ||
-      cleanKey === 'Nº FICHA' ||
-      cleanKey === 'N° FICHA' ||
-      cleanKey === 'NUMERO_FICHA' ||
-      cleanKey === 'NUMERO DE FICHA' ||
-      cleanKey === 'NUMERO FICHA' ||
-      cleanKey === 'N_FICHA' ||
-      cleanKey === 'FICHA_FAMILIAR' ||
-      cleanKey === 'FICHA FAMILIAR' ||
-      cleanKey === 'FICHA' ||
-      cleanKey === 'FOLIO' ||
-      cleanKey.includes('FICHA')
-    ) {
-      const v = r[rawKey];
-      if (v !== undefined && v !== null) {
-        const val = String(v).trim();
-        if (val.length > 0) return val;
-      }
-    }
-  }
-
-  // 3. Positional check: Column M is the 13th column (index 12 in 0-indexed A-M)
-  if (keys.length >= 13) {
-    const colMKey = keys[12];
-    const v = r[colMKey];
-    if (v !== undefined && v !== null) {
-      const val = String(v).trim();
-      if (val.length > 0) return val;
-    }
-  }
-
-  return '';
-}
-
-// Compact records into ultra-lightweight structures
-function processParsedRecords(rows, sourceName) {
-  showLoading('Optimizando Datos', 'Construyendo índices analíticos...', 85);
-  
-  const cleanData = [];
-  const len = rows.length;
-  
-  for (let i = 0; i < len; i++) {
-    const r = rows[i];
-    const rawYear = r['AÑO'];
-    if (!rawYear) continue;
-    const year = rawYear.trim();
-    if (year !== '2026' && year !== '2027') continue;
-
-    // Fast boolean flags without unnecessary string allocations
-    const disc = r['DISCAPACITADO'] || r['DISCAPACISIADO'];
-    const cuid = r['CUIDADOR'];
-    const prais = r['PRAIS'];
-
-    // Etnia cleanup (fixing Yagᮼ/td> encoding artifact from Sheets and Kawésqar)
-    const rawEt = (r['ETNIA'] || 'No tiene').trim();
-    let cleanEt = rawEt;
-    if (cleanEt === '0' || cleanEt === '') cleanEt = 'No tiene';
-    else if (cleanEt.startsWith('Yag')) cleanEt = 'Yagán';
-    else if (cleanEt.startsWith('Kaw')) cleanEt = 'Kawésqar';
-
-    // Nacionalidad cleanup
-    let cleanNat = (r['NACIONALIDAD'] || 'Sin Datos').trim();
-    if (cleanNat === '0' || cleanNat === '') cleanNat = 'Sin Datos';
-    else if (cleanNat === 'Irᮼ/td>') cleanNat = 'Irán';
-    else if (cleanNat === 'Butᮼ/td>') cleanNat = 'Bután';
-    else if (cleanNat === 'B鬧ica') cleanNat = 'Bélgica';
-    else if (cleanNat === 'Espaa') cleanNat = 'España';
-    else if (cleanNat === 'Estados Unidos De Amrica') cleanNat = 'Estados Unidos De América';
-
-    // Extract exact Column M Ficha value
-    const fichaVal = extractFichaFromRawRow(r);
-
-    const discNorm = disc ? disc.trim().toUpperCase() : '';
-    const cuidNorm = cuid ? cuid.trim().toUpperCase() : '';
-    const praisNorm = prais ? prais.trim().toUpperCase() : '';
-
-    const isDisc = Boolean(discNorm === 'SI' || discNorm === 'SÍ' || discNorm === '1' || discNorm === 'DISCAPACITADO');
-    const isCuid = Boolean(cuidNorm === 'SI' || cuidNorm === 'SÍ' || cuidNorm === '1');
-    const isPrais = Boolean(praisNorm === 'SI' || praisNorm === 'SÍ' || praisNorm === '1');
-
-    // Compact item representation
-    const item = {
-      y: year,
-      c: (r['NOMBRE_CENTRO'] || '').trim(),
-      s: cleanSectorName(r['SECTOR']),
-      g: (r['GENERO'] || 'SIN DATOS').trim().toUpperCase(),
-      e: parseInt(r['EDAD (años)'], 10) || 0,
-      t: (r['TRAMO'] || 'X').trim().toUpperCase(),
-      n: cleanNat,
-      et: cleanEt,
-      p: isPrais,
-      d: isDisc,
-      cd: isCuid,
-      ficha: fichaVal
-    };
-    
-    cleanData.push(item);
-  }
-
-  state.rawData = cleanData;
-  state.dataSourceName = sourceName;
-  state.familiasData = null;
-  updateStatusPill(sourceName, 'online', cleanData.length);
-
-  // Pre-calculate cached cohort counts and vulnerability summaries
-  precalculateCache(cleanData);
-
-  // Render comparative module once on raw data load
-  renderComparativaModule();
-
-  showLoading('Listo', 'Renderizando gráficos y métricas...', 98);
-  setTimeout(() => {
-    updateCohortButtonCounts();
-    applyFilters();
-    hideLoading();
-  }, 50);
 }
 
 // Update Header Status Pill
@@ -1196,9 +1031,11 @@ function applyFilters() {
     tramoC: 0,
     tramoD: 0,
     tramoX: 0,
+    adultos30_59: 0,   // 30-59
     adultosMayores: 0, // 60+
     adultos80Plus: 0,  // 80+
     migrantes: 0,
+    migrantesYear: { '2026': 0, '2027': 0 },
     discapacidad: 0,
     cuidadores: 0,
     prais: 0,
@@ -1223,8 +1060,8 @@ function applyFilters() {
     // Sectors
     sectors: {},
 
-    // Pyramid: Age Bracket -> { M, H } (18 Official Groups)
-    pyramid: AGE_BRACKETS.reduce((acc, b) => { acc[b] = { M: 0, H: 0 }; return acc; }, {}),
+    // Pyramid: Age Bracket -> { M, H, I } (18 Official Groups)
+    pyramid: AGE_BRACKETS.reduce((acc, b) => { acc[b] = { M: 0, H: 0, I: 0 }; return acc; }, {}),
 
     // Ciclos vitales
     ciclos: {
@@ -1268,7 +1105,7 @@ function applyFilters() {
     if (checkTramo && item.t !== f.tramo) continue;
 
     if (checkAge) {
-      const brk = getAgeBracket(item.e);
+      const brk = item.b || getAgeBracket(item.e);
       const match60 = has60Plus && item.e >= 60;
       const matchBrk = ageGroupSet.has(brk);
       if (!match60 && !matchBrk) continue;
@@ -1276,7 +1113,7 @@ function applyFilters() {
 
     if (checkNat) {
       if (f.nationality === 'MIGRANTES') {
-        if (item.n === 'Chile' || item.n === 'Desconocido' || item.n === 'Sin Datos') continue;
+        if (!isMigrante(item.n)) continue;
       } else if (f.nationality === 'Desconocido') {
         if (item.n !== 'Desconocido' && item.n !== 'Sin Datos') continue;
       } else if (item.n !== f.nationality) {
@@ -1287,7 +1124,7 @@ function applyFilters() {
     if (f.disability && !item.d) continue;
     if (f.caregiver && !item.cd) continue;
     if (f.prais && !item.p) continue;
-    if (f.etnia && (item.et === 'No tiene' || item.et === 'Sin Datos' || item.et === 'No responde' || item.et === 'Otro (Especificar)')) continue;
+    if (f.etnia && !isPuebloOriginario(item.et)) continue;
 
     // Active Cohort Filter Check
     if (state.activeCohort) {
@@ -1295,7 +1132,7 @@ function applyFilters() {
       if (state.activeCohort === 'infancia-riesgo' && !(item.e <= 4 && item.t === 'A')) continue;
       if (state.activeCohort === 'salud-mujer' && !(item.g === 'MUJER' && item.e >= 15 && item.e <= 49)) continue;
       if (state.activeCohort === 'brecha-cuidadores' && !(item.d && !item.cd)) continue;
-      if (state.activeCohort === 'ninos-migrantes' && !(item.e < 10 && item.n !== 'Chile' && item.n !== 'Desconocido' && item.n !== 'Sin Datos')) continue;
+      if (state.activeCohort === 'ninos-migrantes' && !(item.e < 10 && isMigrante(item.n))) continue;
       if (state.activeCohort === 'tramo-x' && item.t !== 'X') continue;
     }
 
@@ -1313,11 +1150,15 @@ function applyFilters() {
 
     // Accumulate dual-year comparative metrics for aggregated cells matching all non-year filters
     const w = item.w || 1;
+    const isMigItem = isMigrante(item.n);
     if (agg.centers[item.c] && (item.y === '2026' || item.y === '2027')) {
       agg.centers[item.c][item.y] += w;
     }
     if (agg.tramosEvolucion[item.y] && agg.tramosEvolucion[item.y][item.t] !== undefined) {
       agg.tramosEvolucion[item.y][item.t] += w;
+    }
+    if (isMigItem && (item.y === '2026' || item.y === '2027')) {
+      agg.migrantesYear[item.y] += w;
     }
     if (item.y === '2026' || item.y === '2027') {
       const sName = item.s || 'Sin Datos';
@@ -1348,6 +1189,7 @@ function applyFilters() {
     // Ages (using quinquennial bracket midpoint)
     agg.sumAge += item.e * w;
     agg.countAge += w;
+    if (item.e >= 30 && item.e <= 59) agg.adultos30_59 += w;
     if (item.e >= 60) agg.adultosMayores += w;
     if (item.e >= 80) agg.adultos80Plus += w;
 
@@ -1356,6 +1198,7 @@ function applyFilters() {
     if (agg.pyramid[brk]) {
       if (item.g === 'MUJER') agg.pyramid[brk].M += w;
       else if (item.g === 'HOMBRE') agg.pyramid[brk].H += w;
+      else agg.pyramid[brk].I += w;
     }
 
     // Ciclos vitales
@@ -1363,14 +1206,14 @@ function applyFilters() {
     if (agg.ciclos[ciclo] !== undefined) agg.ciclos[ciclo] += w;
 
     // Migrants
-    const isMigrant = item.n && item.n !== 'Chile' && item.n !== 'Desconocido' && item.n !== 'Sin Datos';
-    if (isMigrant) {
+    if (isMigItem) {
       agg.migrantes += w;
       agg.nations[item.n] = (agg.nations[item.n] || 0) + w;
     }
 
     // Etnias
-    if (item.et && item.et !== 'No tiene' && item.et !== 'Sin Datos' && item.et !== 'No responde' && item.et !== 'Otro (Especificar)') {
+    const isEtniaItem = isPuebloOriginario(item.et);
+    if (isEtniaItem) {
       const cleanEt = item.et.replace(/ᮼ.*$/, '').trim();
       agg.etnias[cleanEt] = (agg.etnias[cleanEt] || 0) + w;
     }
@@ -1422,8 +1265,8 @@ function applyFilters() {
     if (item.p) agg.programasSectores[sName].prais += w;
     if (item.d) agg.programasSectores[sName].discapacidad += w;
     if (item.cd) agg.programasSectores[sName].cuidadores += w;
-    if (isMigrant) agg.programasSectores[sName].migrantes += w;
-    if (item.et && item.et !== 'No tiene' && item.et !== 'Sin Datos' && item.et !== 'No responde' && item.et !== 'Otro (Especificar)') {
+    if (isMigItem) agg.programasSectores[sName].migrantes += w;
+    if (isEtniaItem) {
       agg.programasSectores[sName].etnias += w;
     }
   }
@@ -1448,9 +1291,14 @@ function applyFilters() {
 
 // Update Filter Count Indicator
 function updateFilterCount(count, total) {
-  document.getElementById('filter-count-num').textContent = formatNum(count);
-  document.getElementById('filtered-records-text').innerHTML = 
-    `Mostrando <strong class="text-slate-900 dark:text-white font-mono">${formatNum(count)}</strong> de ${formatNum(total)} registros (${formatPct(count, total)})`;
+  const container = document.getElementById('filtered-records-text');
+  if (container) {
+    container.innerHTML =
+      `Mostrando <strong id="filter-count-num" class="text-slate-900 dark:text-white font-mono">${formatNum(count)}</strong> de ${formatNum(total)} registros (${formatPct(count, total)})`;
+  } else {
+    const numEl = document.getElementById('filter-count-num');
+    if (numEl) numEl.textContent = formatNum(count);
+  }
 }
 
 // Update Top KPI Cards
@@ -1512,14 +1360,36 @@ function updateKPIs(agg) {
   // Vulnerabilidad (Tramos A+B)
   document.getElementById('kpi-vulnerables-count').textContent = formatNum(agg.vulnerables);
   document.getElementById('kpi-vulnerables-pct').textContent = `${formatPct(agg.vulnerables, tot)} del total`;
+  const kpiTramoAPct = document.getElementById('kpi-tramo-a-pct');
+  if (kpiTramoAPct) kpiTramoAPct.textContent = `Tramo A: ${formatPct(agg.tramoA, tot)}`;
 
   // Adultos Mayores
   document.getElementById('kpi-adultos-mayores').textContent = formatNum(agg.adultosMayores);
   document.getElementById('kpi-adultos-pct').textContent = `${formatPct(agg.adultosMayores, tot)} del total`;
+  const kpi80Count = document.getElementById('kpi-adultos-80-count');
+  if (kpi80Count) kpi80Count.textContent = `80+ años: ${formatNum(agg.adultos80Plus)}`;
 
   // Migrantes
   document.getElementById('kpi-migrantes-count').textContent = formatNum(agg.migrantes);
   document.getElementById('kpi-migrantes-pct').textContent = `${formatPct(agg.migrantes, tot)} del total`;
+  const kpiMigDelta = document.getElementById('kpi-migrantes-delta');
+  if (kpiMigDelta) {
+    if (state.filters.year === '2027') {
+      const m26 = agg.migrantesYear ? (agg.migrantesYear['2026'] || 0) : 0;
+      const m27 = agg.migrantesYear ? (agg.migrantesYear['2027'] || 0) : 0;
+      const mDiff = m27 - m26;
+      const mPct = m26 > 0 ? ((mDiff / m26) * 100).toFixed(1) : '0.0';
+      const isPos = mDiff >= 0;
+      kpiMigDelta.className = `${isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-semibold font-mono text-[11px]`;
+      kpiMigDelta.textContent = m26 > 0 ? `${isPos ? '↑ +' : '↓ '}${mPct}% vs '26` : `${formatNum(m27)} en '27`;
+    } else if (state.filters.year === '2026') {
+      kpiMigDelta.className = 'text-slate-400 font-semibold font-mono text-[11px]';
+      kpiMigDelta.textContent = "Corte '26";
+    } else {
+      kpiMigDelta.className = 'text-blue-600 dark:text-blue-400 font-semibold font-mono text-[11px]';
+      kpiMigDelta.textContent = '2026 + 2027';
+    }
+  }
 
   // Programas prioritarios
   document.getElementById('kpi-discapacidad').textContent = formatNum(agg.discapacidad);
@@ -1530,18 +1400,46 @@ function updateKPIs(agg) {
   const avgAge = agg.countAge > 0 ? (agg.sumAge / agg.countAge).toFixed(1) : '0';
   document.getElementById('demo-edad-media').textContent = `${avgAge} años`;
   
-  const sexRatio = agg.mujeres > 0 ? ((agg.hombres / agg.mujeres) * 100).toFixed(1) : '100';
+  const sexRatio = agg.mujeres > 0 ? ((agg.hombres / agg.mujeres) * 100).toFixed(1) : '0.0';
   document.getElementById('demo-razon-sexo').textContent = `${sexRatio} hombres / 100 mujeres`;
 
   const infantil = agg.ciclos['Infancia (0-9)'] || 0;
   const juvenil = (agg.ciclos['Adolescencia (10-19)'] || 0) + (agg.ciclos['Juventud (20-29)'] || 0);
-  const adulta = (agg.ciclos['Adultez (30-64)'] || 0);
-  const mayor = (agg.ciclos['Persona Mayor (65+)'] || 0);
+  const adulta = agg.adultos30_59 || 0;
+  const mayor = agg.adultosMayores || 0;
 
   document.getElementById('demo-infantil').textContent = `${formatNum(infantil)} (${formatPct(infantil, tot)})`;
   document.getElementById('demo-juvenil').textContent = `${formatNum(juvenil)} (${formatPct(juvenil, tot)})`;
   document.getElementById('demo-adulta').textContent = `${formatNum(adulta)} (${formatPct(adulta, tot)})`;
   document.getElementById('demo-adulto-mayor').textContent = `${formatNum(mayor)} (${formatPct(mayor, tot)})`;
+
+  // Dynamic Hallazgo Demográfico
+  const hallazgoEl = document.getElementById('demo-hallazgo-text');
+  if (hallazgoEl) {
+    if (tot === 0) {
+      hallazgoEl.textContent = 'No existen registros para los filtros seleccionados.';
+    } else {
+      const decadeBuckets = [
+        { label: '0 a 9 años', keys: ['Menos de 1 año', '1 - 4 años', '5 - 9 años'] },
+        { label: '10 a 19 años', keys: ['10 - 14 años', '15 - 19 años'] },
+        { label: '20 a 29 años', keys: ['20 - 24 años', '25 - 29 años'] },
+        { label: '30 a 39 años', keys: ['30 - 34 años', '35 - 39 años'] },
+        { label: '40 a 49 años', keys: ['40 - 44 años', '45 - 49 años'] },
+        { label: '50 a 59 años', keys: ['50 - 54 años', '55 - 59 años'] },
+        { label: '60 a 69 años', keys: ['60 - 64 años', '65 - 69 años'] },
+        { label: '70 y más años', keys: ['70 - 74 años', '75 - 79 años', '80 y mas años'] }
+      ].map(d => ({
+        label: d.label,
+        count: d.keys.reduce((acc, k) => acc + (agg.pyramid[k] ? (agg.pyramid[k].M + agg.pyramid[k].H + (agg.pyramid[k].I || 0)) : 0), 0)
+      })).sort((a, b) => b.count - a.count);
+
+      const top1 = decadeBuckets[0];
+      const top2 = decadeBuckets[1];
+      const scopeLabel = state.filters.center !== 'ALL' ? getShortCenterName(state.filters.center) : 'la comuna de Lampa';
+      const yearLabel = state.filters.year === 'ALL' ? '2026-2027' : state.filters.year;
+      hallazgoEl.innerHTML = `En <strong>${scopeLabel}</strong> (${yearLabel}), el grupo más numeroso se concentra entre los <strong>${top1.label}</strong> (${formatNum(top1.count)} personas, ${formatPct(top1.count, tot)}), seguido del tramo de <strong>${top2.label}</strong> (${formatNum(top2.count)} personas, ${formatPct(top2.count, tot)}), con una edad media estimada de <strong>${avgAge} años</strong>.`;
+    }
+  }
 
   // Tramos tab metrics
   document.getElementById('stat-tramo-a').textContent = `${formatNum(agg.tramoA)} (${formatPct(agg.tramoA, tot)})`;
@@ -1590,7 +1488,7 @@ function renderComparativeTable(agg) {
       const diffPct = val26 > 0 ? ((diff / val26) * 100).toFixed(1) : '0.0';
       const isPositive = diff >= 0;
       const share27 = total2027 > 0 ? ((val27 / total2027) * 100).toFixed(1) : '0.0';
-      const label = sName === 'Sin Datos' ? 'Sin Datos / Comunal' : (sName.startsWith('Sector ') ? sName : `Sector ${sName}`);
+      const label = formatSectorDisplay(sName);
 
       return `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
@@ -1794,7 +1692,7 @@ function renderCentrosComparativaChart(agg) {
     if (isFilteredCenter) {
       const secEntries = Object.entries(agg.sectorsYear || {})
         .sort((a, b) => (b[1]['2027'] || 0) - (a[1]['2027'] || 0));
-      labels = secEntries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos / Comunal' : (e[0].startsWith('Sector ') ? e[0] : `Sector ${e[0]}`));
+      labels = secEntries.map(e => formatSectorDisplay(e[0]));
       data2026 = secEntries.map(e => e[1]['2026'] || 0);
       data2027 = secEntries.map(e => e[1]['2027'] || 0);
     } else {
@@ -1918,7 +1816,7 @@ function renderSectoresChart(agg) {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8); // Top 8 sectors
 
-    const labels = entries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos / Comunal' : (e[0].startsWith('Sector ') ? e[0] : `Sector ${e[0]}`));
+    const labels = entries.map(e => formatSectorDisplay(e[0]));
     const counts = entries.map(e => e[1]);
 
     return {
@@ -2027,18 +1925,21 @@ function renderDemografiaGruposTable(agg) {
   const tot = agg.total || 1;
   let sumM = 0;
   let sumH = 0;
+  let sumI = 0;
 
   const rowsHtml = brackets.map(b => {
     const m = agg.pyramid[b] ? agg.pyramid[b].M : 0;
     const h = agg.pyramid[b] ? agg.pyramid[b].H : 0;
-    const groupTotal = m + h;
+    const intersex = agg.pyramid[b] ? (agg.pyramid[b].I || 0) : 0;
+    const groupTotal = m + h + intersex;
     sumM += m;
     sumH += h;
+    sumI += intersex;
 
     const groupPct = formatPct(groupTotal, tot);
     const mPct = formatPct(m, groupTotal);
     const hPct = formatPct(h, groupTotal);
-    const mBar = groupTotal > 0 ? (m / groupTotal) * 100 : 50;
+    const mBar = (m + h) > 0 ? (m / (m + h)) * 100 : 50;
 
     return `
       <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
@@ -2056,7 +1957,7 @@ function renderDemografiaGruposTable(agg) {
           ${groupPct}
         </td>
         <td class="px-4 py-2.5">
-          <div class="w-full bg-blue-500 rounded-full h-2 overflow-hidden flex" title="Mujeres ${mPct} | Hombres ${hPct}">
+          <div class="w-full bg-blue-500 rounded-full h-2 overflow-hidden flex" title="Mujeres ${mPct} | Hombres ${hPct}${intersex > 0 ? ` | Intersex ${formatNum(intersex)}` : ''}">
             <div class="bg-pink-500 h-2 rounded-l-full" style="width: ${mBar}%"></div>
           </div>
         </td>
@@ -2064,14 +1965,18 @@ function renderDemografiaGruposTable(agg) {
     `;
   }).join('');
 
-  const grandTotal = sumM + sumH;
+  const grandTotal = sumM + sumH + sumI;
+  const footerScope = state.filters && state.filters.center !== 'ALL'
+    ? `TOTAL ${getShortCenterName(state.filters.center).toUpperCase()}`
+    : 'TOTAL COMUNA';
+  const intersexNote = sumI > 0 ? `<span class="text-[10px] font-normal text-slate-400 block">Incluye ${formatNum(sumI)} reg. Intersex</span>` : '';
   const footerHtml = `
     <tr class="bg-slate-100/80 dark:bg-slate-800 font-extrabold text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700">
-      <td class="px-4 py-3">TOTAL COMUNA</td>
+      <td class="px-4 py-3">${footerScope}${intersexNote}</td>
       <td class="px-4 py-3 text-right font-mono text-pink-600 dark:text-pink-400">${formatNum(sumM)} (${formatPct(sumM, grandTotal)})</td>
       <td class="px-4 py-3 text-right font-mono text-blue-600 dark:text-blue-400">${formatNum(sumH)} (${formatPct(sumH, grandTotal)})</td>
       <td class="px-4 py-3 text-right font-mono">${formatNum(grandTotal)}</td>
-      <td class="px-4 py-3 text-right font-mono">100.0%</td>
+      <td class="px-4 py-3 text-right font-mono">${grandTotal > 0 ? '100.0%' : '0.0%'}</td>
       <td class="px-4 py-3"></td>
     </tr>
   `;
@@ -2158,7 +2063,7 @@ function renderTramosCentrosStackedChart(agg) {
 
     if (isFilteredCenter) {
       const secKeys = Object.keys(agg.tramosSectores || {});
-      labels = secKeys.map(s => s === 'Sin Datos' ? 'Sin Datos / Comunal' : (s.startsWith('Sector ') ? s : `Sector ${s}`));
+      labels = secKeys.map(s => formatSectorDisplay(s));
       getTramoPct = (tramoLetter) => {
         return secKeys.map(s => {
           const tc = agg.tramosSectores[s] || { A: 0, B: 0, C: 0, D: 0, X: 0 };
@@ -2311,7 +2216,7 @@ function renderTramosDetailTable(agg) {
       totalComuna += secTot;
       totA += tc.A; totB += tc.B; totC += tc.C; totD += tc.D; totX += tc.X;
 
-      const label = sName === 'Sin Datos' ? 'Sin Datos / Comunal' : (sName.startsWith('Sector ') ? sName : `Sector ${sName}`);
+      const label = formatSectorDisplay(sName);
 
       return `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
@@ -2500,7 +2405,7 @@ function renderProgramasCentrosChart(agg) {
 
     if (isFilteredCenter) {
       const secEntries = Object.entries(agg.programasSectores || {});
-      shortLabels = secEntries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos' : (e[0].startsWith('Sector ') ? e[0] : `Sector ${e[0]}`));
+      shortLabels = secEntries.map(e => e[0] === 'Sin Datos' ? 'Sin Datos' : formatSectorDisplay(e[0]));
       praisData = secEntries.map(e => e[1].prais || 0);
       discData = secEntries.map(e => e[1].discapacidad || 0);
       cuidData = secEntries.map(e => e[1].cuidadores || 0);
@@ -2603,7 +2508,7 @@ function renderInclusionDetailTable(agg) {
       totDis += s.discapacidad;
       totCui += s.cuidadores;
 
-      const label = sName === 'Sin Datos' ? 'Sin Datos / Comunal' : (sName.startsWith('Sector ') ? sName : `Sector ${sName}`);
+      const label = formatSectorDisplay(sName);
 
       return `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
@@ -2640,9 +2545,8 @@ function renderInclusionDetailTable(agg) {
       const c = item.c;
       if (!statsByCenter[c]) continue;
       statsByCenter[c].total += w;
-      const isMigrant = item.n && item.n !== 'Chile' && item.n !== 'Desconocido' && item.n !== 'Sin Datos' && item.n !== '';
-      if (isMigrant) statsByCenter[c].migrantes += w;
-      if (item.et && item.et !== 'No tiene' && item.et !== 'Sin Datos' && item.et !== 'No responde' && item.et !== 'Otro (Especificar)') statsByCenter[c].etnias += w;
+      if (isMigrante(item.n)) statsByCenter[c].migrantes += w;
+      if (isPuebloOriginario(item.et)) statsByCenter[c].etnias += w;
       if (item.p) statsByCenter[c].prais += w;
       if (item.d) statsByCenter[c].disc += w;
       if (item.cd) statsByCenter[c].cuid += w;
@@ -2709,88 +2613,16 @@ function exportFilteredCSV() {
 // MÓDULO: FAMILIAS POR SECTOR Y FICHAS FAMILIARES (APS)
 // ==========================================================
 
-function getCicloVital(age) {
-  if (isNaN(age) || age === null || age === undefined) return 'Desconocido';
-  if (age < 10) return 'Infancia (0-9)';
-  if (age < 20) return 'Adolescencia (10-19)';
-  if (age < 40) return 'Adulto Joven (20-39)';
-  if (age < 65) return 'Adulto (40-64)';
-  return 'Persona Mayor (65+)';
-}
-
-function formatDefaultChileanFicha(sectorName, famNum) {
-  const s = (sectorName || '').trim().toLowerCase();
-  if (s.includes('sector 1') || s.includes('sector1')) {
-    return `S01/${famNum}`;
-  }
-  if (s.includes('sector 2') || s.includes('sector2')) {
-    return `S02/${famNum}`;
-  }
-  if (s.includes('sector a') || s === 'a') {
-    return `A ${String(famNum).padStart(6, '0')}`;
-  }
-  if (s.includes('sector b') || s === 'b') {
-    return `B ${String(famNum).padStart(6, '0')}`;
-  }
-  if (s.includes('amarillo')) {
-    return `S-AMA/${famNum}`;
-  }
-  if (s.includes('verde')) {
-    return `S-VER/${famNum}`;
-  }
-  if (s.includes('azul')) {
-    return `S-AZU/${famNum}`;
-  }
-  if (s.includes('rojo')) {
-    return `S-ROJ/${famNum}`;
-  }
-  if (s.includes('lila')) {
-    return `S-LIL/${famNum}`;
-  }
-  if (s.includes('sala')) {
-    return `S-NEU/${famNum}`;
-  }
-  return `S/F-Sin Datos-${famNum}`;
-}
-
-function isValidSharedFicha(fVal) {
-  if (!fVal) return false;
-  const clean = fVal.trim().toUpperCase();
-  if (
-    clean === '0' ||
-    clean === 'SIN DATOS' ||
-    clean === 'NI' ||
-    clean === 'N/I' ||
-    clean === 'NO' ||
-    clean === 'NULL' ||
-    clean === 'NONE' ||
-    clean === '-' ||
-    clean === 'S/F' ||
-    clean === 'S/D' ||
-    clean === 'SD'
-  ) {
-    return false;
-  }
-  if (clean.startsWith('S/F')) return false;
-  if (
-    clean.includes('BLOQUEA') ||
-    clean.includes('SIN PREVISION') ||
-    clean.includes('CAMBIO DE RUT') ||
-    clean.includes('ACTUALIZAR') ||
-    clean.includes('TELEF') ||
-    clean.includes('CONTACT')
-  ) {
-    return false;
-  }
-  return true;
-}
-
 // Purely aggregated statistical household estimator by sector (Zero individual records — Ley 21.719)
 function buildFamiliesFromRecords(rawList) {
   let list = rawList;
   if (!list || list.length === 0) {
     list = (state.filteredData && state.filteredData.length > 0) ? state.filteredData : (state.rawData || []);
   }
+
+  let effectiveYear = (state.filters && state.filters.year && state.filters.year !== 'ALL')
+    ? state.filters.year
+    : '2027';
 
   // If year is ALL, default to official active cohort 2027 to avoid double-counting across cohorts
   if (state.filters && state.filters.year === 'ALL' && list && list.length > 0) {
@@ -2804,6 +2636,7 @@ function buildFamiliesFromRecords(rawList) {
       sectorsSummary: [],
       totalFamilies: 0,
       totalPersons: 0,
+      year: effectiveYear,
       kpis: {
         totalFamilies: 0,
         totalPersons: 0,
@@ -2851,14 +2684,16 @@ function buildFamiliesFromRecords(rawList) {
 
   for (const sName in sectorStats) {
     const st = sectorStats[sName];
-    let bestCenter = state.filters && state.filters.center !== 'ALL' ? state.filters.center : 'Comunal Lampa';
+    let centerLabel = state.filters && state.filters.center !== 'ALL'
+      ? normalizeCenterDisplayName(state.filters.center)
+      : 'Red Comunal Lampa';
+
     if (state.filters && state.filters.center === 'ALL') {
-      let maxC = 0;
-      for (const c in sectorCenters[sName]) {
-        if (sectorCenters[sName][c] > maxC) {
-          maxC = sectorCenters[sName][c];
-          bestCenter = c;
-        }
+      const centerKeys = Object.keys(sectorCenters[sName]);
+      if (centerKeys.length > 1) {
+        centerLabel = `Varios Centros (${centerKeys.length} estab.)`;
+      } else if (centerKeys.length === 1) {
+        centerLabel = normalizeCenterDisplayName(centerKeys[0]);
       }
     }
 
@@ -2880,7 +2715,8 @@ function buildFamiliesFromRecords(rawList) {
 
     sectorsSummary.push({
       sector: sName,
-      center: bestCenter,
+      center: centerLabel,
+      year: effectiveYear,
       familiesCount: famCount,
       personsCount: st.persons,
       unipersonales: uni,
@@ -2900,6 +2736,7 @@ function buildFamiliesFromRecords(rawList) {
     sectorsSummary: sectorsSummary,
     totalFamilies: totalFamilies,
     totalPersons: totalPersons,
+    year: effectiveYear,
     kpis: {
       totalFamilies: totalFamilies,
       totalPersons: totalPersons,
@@ -2926,7 +2763,7 @@ function renderFamiliasModule() {
   // Badge center name
   const badgeCenter = document.getElementById('familias-badge-center');
   if (badgeCenter) {
-    badgeCenter.textContent = isFilteredCenter ? state.filters.center : 'Comuna de Lampa';
+    badgeCenter.textContent = isFilteredCenter ? normalizeCenterDisplayName(state.filters.center) : 'Comuna de Lampa';
   }
 
   // KPI cards
@@ -2981,9 +2818,9 @@ function renderFamiliasModule() {
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
             <td class="px-3 py-2.5 font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
               <span>📍</span>
-              <span>${s.sector}</span>
+              <span>${formatSectorDisplay(s.sector)}</span>
             </td>
-            <td class="px-3 py-2.5 text-slate-500 max-w-[150px] truncate" title="${s.center}">${s.center}</td>
+            <td class="px-3 py-2.5 text-slate-500 max-w-[180px] truncate" title="${s.center}">${s.center}</td>
             <td class="px-3 py-2.5 text-right font-mono font-bold text-slate-800 dark:text-slate-200">${formatNum(s.familiesCount)}</td>
             <td class="px-3 py-2.5 text-right font-mono font-extrabold text-blue-600 dark:text-blue-400">${formatNum(s.personsCount)}</td>
             <td class="px-3 py-2.5 text-right font-mono text-slate-600 dark:text-slate-300">${prom}</td>
@@ -3003,7 +2840,7 @@ function renderFamiliasModule() {
       rowsHtml += `
         <tr class="bg-slate-100 dark:bg-slate-800 font-bold border-t-2 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white">
           <td class="px-3 py-2.5 uppercase tracking-wide">TOTAL CONSOLIDADO</td>
-          <td class="px-3 py-2.5 text-slate-500 font-normal">${isFilteredCenter ? state.filters.center : 'Toda la Red'}</td>
+          <td class="px-3 py-2.5 text-slate-500 font-normal">${isFilteredCenter ? normalizeCenterDisplayName(state.filters.center) : 'Toda la Red'}</td>
           <td class="px-3 py-2.5 text-right font-mono">${formatNum(totFam)}</td>
           <td class="px-3 py-2.5 text-right font-mono text-blue-600 dark:text-blue-400">${formatNum(totPer)}</td>
           <td class="px-3 py-2.5 text-right font-mono">${globalProm}</td>
@@ -3020,26 +2857,6 @@ function renderFamiliasModule() {
       tableBody.innerHTML = rowsHtml;
     }
   }
-
-  // Populate Sector Select for Visor
-  const selectVisorSector = document.getElementById('select-visor-familias-sector');
-  if (selectVisorSector) {
-    const currentVal = state.familiasVisorFilter.sector || 'ALL';
-    let optHtml = `<option value="ALL">Todos los Sectores (${formatNum(data.totalFamilies)})</option>`;
-    for (let i = 0; i < data.sectorsSummary.length; i++) {
-      const s = data.sectorsSummary[i];
-      optHtml += `<option value="${s.sector}">${s.sector} (${formatNum(s.familiesCount)} fam)</option>`;
-    }
-    selectVisorSector.innerHTML = optHtml;
-    selectVisorSector.value = currentVal;
-  }
-
-  // Render cards in visor
-  renderVisorFamiliasCards();
-}
-
-function renderVisorFamiliasCards() {
-  return;
 }
 
 function exportDetailedFamiliesCSV() {
@@ -3053,13 +2870,14 @@ function exportRecuentoFamiliasCSV() {
 
   const data = state.familiasData;
   if (!data || !data.sectorsSummary || data.sectorsSummary.length === 0) {
-    alert('No hay información de recuento de familias para exportar.');
+    showToast('No hay información de recuento de familias para exportar.', '⚠️');
     return;
   }
 
   const summary = data.sectorsSummary;
-  const year = state.filters ? state.filters.year : '2027';
+  const year = data.year || ((state.filters && state.filters.year && state.filters.year !== 'ALL') ? state.filters.year : '2027');
   const totalPersons = data.totalPersons || 1;
+  const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
   let csvContent = '\uFEFF';
   const headers = [
@@ -3086,13 +2904,13 @@ function exportRecuentoFamiliasCSV() {
     const pct = ((s.personsCount / totalPersons) * 100).toFixed(1) + '%';
 
     const row = [
-      `"${s.sector}"`,
-      `"${s.center}"`,
-      s.year,
+      csvEscape(formatSectorDisplay(s.sector)),
+      csvEscape(s.center),
+      s.year || year,
       s.familiesCount,
       s.personsCount,
       prom,
-      `"${pct}"`,
+      csvEscape(pct),
       s.unipersonales,
       s.pequenas,
       s.medianas,
@@ -3127,13 +2945,25 @@ function renderComparativaModule() {
 
   const raw = state.rawData;
   const len = raw.length;
+  const f = state.filters || {};
 
-  const isFilteredCenter = state.filters && state.filters.center !== 'ALL';
-  const fCenter = isFilteredCenter ? state.filters.center : null;
+  const isFilteredCenter = Boolean(f.center && f.center !== 'ALL');
+  const fCenter = isFilteredCenter ? f.center : null;
+  const checkSector = Boolean(f.sector && f.sector !== 'ALL');
+  const checkGender = Boolean(f.gender && f.gender !== 'ALL');
+  const checkTramo = Boolean(f.tramo && f.tramo !== 'ALL');
+  const checkAge = Boolean(f.ageGroups && f.ageGroups.length > 0);
+  const has60Plus = checkAge && f.ageGroups.includes('60plus');
+  const ageGroupSet = checkAge ? new Set(f.ageGroups) : null;
+  const checkNat = Boolean(f.nationality && f.nationality !== 'ALL');
 
   const comp = {
     total26: 0,
     total27: 0,
+    migrantes26: 0,
+    migrantes27: 0,
+    adultos60_26: 0,
+    adultos60_27: 0,
     centros: {},
     sectores: {},
     tramos: { A: { '26': 0, '27': 0 }, B: { '26': 0, '27': 0 }, C: { '26': 0, '27': 0 }, D: { '26': 0, '27': 0 }, X: { '26': 0, '27': 0 } },
@@ -3168,12 +2998,45 @@ function renderComparativaModule() {
     const is27 = item.y === '2027';
     if (!is26 && !is27) continue;
 
-    // Filter by selected health center if active
+    // Respect all active non-year filters consistently
     if (isFilteredCenter && item.c !== fCenter) continue;
+    if (checkSector && item.s !== f.sector) continue;
+    if (checkGender && item.g !== f.gender) continue;
+    if (checkTramo && item.t !== f.tramo) continue;
+    if (checkAge) {
+      const brkCheck = item.b || getAgeBracket(item.e);
+      if (!(has60Plus && item.e >= 60) && !ageGroupSet.has(brkCheck)) continue;
+    }
+    if (checkNat) {
+      if (f.nationality === 'MIGRANTES') {
+        if (!isMigrante(item.n)) continue;
+      } else if (f.nationality === 'Desconocido') {
+        if (item.n !== 'Desconocido' && item.n !== 'Sin Datos') continue;
+      } else if (item.n !== f.nationality) {
+        continue;
+      }
+    }
+    if (f.disability && !item.d) continue;
+    if (f.caregiver && !item.cd) continue;
+    if (f.prais && !item.p) continue;
+    if (f.etnia && !isPuebloOriginario(item.et)) continue;
+    if (state.activeCohort) {
+      if (state.activeCohort === 'adulto-pobreza' && !(item.e >= 65 && item.t === 'A')) continue;
+      if (state.activeCohort === 'infancia-riesgo' && !(item.e <= 4 && item.t === 'A')) continue;
+      if (state.activeCohort === 'salud-mujer' && !(item.g === 'MUJER' && item.e >= 15 && item.e <= 49)) continue;
+      if (state.activeCohort === 'brecha-cuidadores' && !(item.d && !item.cd)) continue;
+      if (state.activeCohort === 'ninos-migrantes' && !(item.e < 10 && isMigrante(item.n))) continue;
+      if (state.activeCohort === 'tramo-x' && item.t !== 'X') continue;
+    }
 
     const yKey = is26 ? '26' : '27';
     if (is26) comp.total26 += w;
     else comp.total27 += w;
+
+    if (item.e >= 60) {
+      if (is26) comp.adultos60_26 += w;
+      else comp.adultos60_27 += w;
+    }
 
     if (comp.centros[item.c]) {
       comp.centros[item.c][yKey] += w;
@@ -3194,8 +3057,9 @@ function renderComparativaModule() {
       comp.edades[brk][yKey] += w;
     }
 
-    const isMigrant = item.n && item.n !== 'Chile' && item.n !== 'Desconocido' && item.n !== 'Sin Datos';
-    if (isMigrant) {
+    if (isMigrante(item.n)) {
+      if (is26) comp.migrantes26 += w;
+      else comp.migrantes27 += w;
       if (!comp.naciones[item.n]) {
         comp.naciones[item.n] = { '26': 0, '27': 0 };
       }
@@ -3208,6 +3072,43 @@ function renderComparativaModule() {
   }
 
   state.comparativeData = comp;
+
+  // Update Executive Comparative Highlight Banners dynamically
+  const setCompText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  const fmtSigned = (v) => `${v >= 0 ? '+' : ''}${formatNum(v)}`;
+  const fmtSignedPct = (d, base, dec = 2) => {
+    if (base <= 0) return d === 0 ? '0.00%' : 'Nuevo';
+    const val = (d / base) * 100;
+    return `${val >= 0 ? '+' : ''}${val.toFixed(dec)}%`;
+  };
+
+  const dTotal = comp.total27 - comp.total26;
+  const dTramoA = comp.tramos.A['27'] - comp.tramos.A['26'];
+  const dMig = comp.migrantes27 - comp.migrantes26;
+  const d60 = comp.adultos60_27 - comp.adultos60_26;
+
+  setCompText('comp-kpi-total-label', isFilteredCenter ? `Crecimiento Neto (${getShortCenterName(fCenter)})` : 'Crecimiento Neto Comunal');
+  setCompText('comp-kpi-total-delta', fmtSigned(dTotal));
+  setCompText('comp-kpi-total-pct', `${fmtSignedPct(dTotal, comp.total26)} de variación`);
+  setCompText('comp-kpi-total-range', `${formatNum(comp.total26)} → ${formatNum(comp.total27)}`);
+
+  setCompText('comp-kpi-tramoa-delta', fmtSigned(dTramoA));
+  setCompText('comp-kpi-tramoa-pct', `${fmtSignedPct(dTramoA, comp.tramos.A['26'])} de variación`);
+  setCompText('comp-kpi-tramoa-range', `${formatNum(comp.tramos.A['26'])} → ${formatNum(comp.tramos.A['27'])}`);
+
+  setCompText('comp-kpi-mig-delta', fmtSigned(dMig));
+  const migSub = dTotal > 0
+    ? `${((dMig / dTotal) * 100).toFixed(1)}% del crecimiento neto`
+    : `${fmtSignedPct(dMig, comp.migrantes26, 1)} vs 2026`;
+  setCompText('comp-kpi-mig-pct', migSub);
+  setCompText('comp-kpi-mig-range', `${formatNum(comp.migrantes26)} → ${formatNum(comp.migrantes27)}`);
+
+  setCompText('comp-kpi-60-delta', fmtSigned(d60));
+  setCompText('comp-kpi-60-pct', `${fmtSignedPct(d60, comp.adultos60_26)} en tercera edad`);
+  setCompText('comp-kpi-60-range', `${formatNum(comp.adultos60_26)} → ${formatNum(comp.adultos60_27)}`);
 
   // Dynamic Titles and Option labels for Establishment / Sector
   const titleDelta = document.getElementById('title-comparativa-centros-delta');
@@ -3255,7 +3156,7 @@ function renderComparativaCentrosDeltaChart(comp) {
         const deltaB = (b[1]['27'] || 0) - (b[1]['26'] || 0);
         return deltaB - deltaA;
       });
-      labels = secEntries.map(([sName]) => sName === 'Sin Datos' ? 'Sin Datos / Comunal' : (sName.startsWith('Sector ') ? sName : `Sector ${sName}`));
+      labels = secEntries.map(([sName]) => formatSectorDisplay(sName));
       deltas = secEntries.map(([, data]) => (data['27'] || 0) - (data['26'] || 0));
     } else {
       const centers = [
@@ -3431,15 +3332,16 @@ function renderComparativaMigrantesDeltaChart(comp) {
 
     const labels = entries.map(e => e.nation);
     const deltas = entries.map(e => e.delta);
+    const bgColors = deltas.map(d => d >= 0 ? 'rgba(139, 92, 246, 0.85)' : 'rgba(239, 68, 68, 0.85)');
 
     return {
       type: 'bar',
       data: {
         labels: labels,
         datasets: [{
-          label: 'Nuevos Inscritos',
+          label: 'Variación Inscritos',
           data: deltas,
-          backgroundColor: 'rgba(139, 92, 246, 0.85)',
+          backgroundColor: bgColors,
           borderRadius: 6
         }]
       },
@@ -3451,14 +3353,14 @@ function renderComparativaMigrantesDeltaChart(comp) {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              label: (ctx) => ` +${formatNum(ctx.raw)} personas de esta nacionalidad`
+              label: (ctx) => ` ${ctx.raw >= 0 ? '+' : ''}${formatNum(ctx.raw)} personas de esta nacionalidad`
             }
           }
         },
         scales: {
           x: {
             beginAtZero: true,
-            ticks: { callback: (v) => `+${formatNum(v)}` }
+            ticks: { callback: (v) => (v >= 0 ? `+${formatNum(v)}` : formatNum(v)) }
           },
           y: { grid: { display: false } }
         }
@@ -3486,7 +3388,7 @@ function renderMatrizComparativaTable(dimension) {
         return deltaB - deltaA;
       });
       rows = secEntries.map(([sName, data]) => ({
-        name: sName === 'Sin Datos' ? 'Sin Datos / Comunal' : (sName.startsWith('Sector ') ? sName : `Sector ${sName}`),
+        name: formatSectorDisplay(sName),
         v26: data['26'] || 0,
         v27: data['27'] || 0
       }));
@@ -3537,7 +3439,8 @@ function renderMatrizComparativaTable(dimension) {
   tbody.innerHTML = rows.map(r => {
     const delta = r.v27 - r.v26;
     const deltaPct = r.v26 > 0 ? ((delta / r.v26) * 100).toFixed(2) : '0.00';
-    const aportePct = totalGrowth !== 0 ? ((delta / totalGrowth) * 100).toFixed(1) : '0.0';
+    const aporteVal = totalGrowth !== 0 ? (delta / totalGrowth) * 100 : 0;
+    const aporteStr = `${aporteVal >= 0 ? '+' : ''}${aporteVal.toFixed(1)}%`;
     const isPos = delta >= 0;
 
     return `
@@ -3552,7 +3455,7 @@ function renderMatrizComparativaTable(dimension) {
           ${isPos ? '+' : ''}${deltaPct}%
         </td>
         <td class="px-4 py-2.5 text-right font-mono font-semibold text-blue-600 dark:text-blue-400">
-          ${isPos ? '+' : ''}${aportePct}%
+          ${aporteStr}
         </td>
       </tr>
     `;
@@ -3666,7 +3569,7 @@ function updateSimuladorCalculations() {
       const dVal = v27 - v26;
       const dAnual = dVal * valIndexado * 12;
       const dSign = dAnual >= 0 ? '+' : '';
-      const label = sName === 'Sin Datos' ? 'Sin Datos / Comunal' : (sName.startsWith('Sector ') ? sName : `Sector ${sName}`);
+      const label = formatSectorDisplay(sName);
 
       return `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
@@ -3925,10 +3828,13 @@ function renderVulnerabilityIndexSection() {
   const centerStats = state.cachedVulnerabilityStats ? state.cachedVulnerabilityStats[yr] : null;
   if (!centerStats) return;
 
+  const totalComunalYr = Object.values(centerStats).reduce((sum, d) => sum + (d.total || 0), 0) || 1;
+
   // Calculate scores
-  const results = Object.keys(centerStats).map(name => {
+  let results = Object.keys(centerStats).map(name => {
     const d = centerStats[name];
     const tot = d.total || 1;
+    const sharePct = (d.total / totalComunalYr) * 100;
     const pA = (d.tramoA / tot) * 100;
     const p60 = (d.adultos60 / tot) * 100;
     const pInf = (d.infancia / tot) * 100;
@@ -3953,15 +3859,15 @@ function renderVulnerabilityIndexSection() {
     } else if (rawScore >= 19.5) {
       priorityBadge = 'Carga Masiva / Alta';
       priorityClass = 'bg-blue-100 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300 border-blue-300 dark:border-blue-800';
-      recommendation = 'Mayor volumen comunal (53.1%). Centro clave de resolución diagnóstica.';
+      recommendation = `Mayor volumen comunal (${sharePct.toFixed(1)}%). Centro clave de resolución diagnóstica.`;
     } else if (p60 >= 18) {
       priorityBadge = 'Alta Demanda Geriátrica';
       priorityClass = 'bg-purple-100 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300 border-purple-300 dark:border-purple-800';
-      recommendation = 'Máxima tasa de adultos 60+ (18.4%). Priorizar atención domiciliaria y dependencia.';
+      recommendation = `Alta tasa de adultos 60+ (${p60.toFixed(1)}%). Priorizar atención domiciliaria y dependencia.`;
     } else {
       priorityBadge = 'Demanda Rural / Moderada';
       priorityClass = 'bg-teal-100 text-teal-700 dark:bg-teal-950/80 dark:text-teal-300 border-teal-300 dark:border-teal-800';
-      recommendation = 'Foco en patologías crónicas, adultos mayores (16.7%) y acceso territorial.';
+      recommendation = `Foco en patologías crónicas, adultos mayores (${p60.toFixed(1)}%) y acceso territorial.`;
     }
 
     return {
@@ -4191,8 +4097,7 @@ function renderFichaContent(centerName) {
 
       if (it.e >= 80) stats27.adultos80Plus += w;
 
-      const isMig = (it.n !== 'Chile' && it.n !== 'Desconocido' && it.n !== 'Sin Datos' && it.n !== '');
-      if (isMig) {
+      if (isMigrante(it.n)) {
         stats27.migrantes += w;
         stats27.nations[it.n] = (stats27.nations[it.n] || 0) + w;
       }
@@ -4200,30 +4105,31 @@ function renderFichaContent(centerName) {
       if (it.d) stats27.discapacidad += w;
       if (it.cd) stats27.cuidadores += w;
       if (it.p) stats27.prais += w;
-      if (it.et !== 'No tiene' && it.et !== 'Sin Datos' && it.et !== 'No responde') stats27.etnias += w;
+      if (isPuebloOriginario(it.et)) stats27.etnias += w;
 
       const sec = it.s || 'Sin Datos';
       stats27.sectors[sec] = (stats27.sectors[sec] || 0) + w;
     }
   }
 
-  const tot27 = stats27.total || 1;
+  const tot27 = stats27.total || 0;
+  const denom = tot27 || 1;
   const tot26 = stats26.total || 0;
   const deltaAbs = tot27 - tot26;
-  const deltaPct = tot26 > 0 ? ((deltaAbs / tot26) * 100).toFixed(2) : '0';
-  const shareComunal = totalComunal27 > 0 ? ((tot27 / totalComunal27) * 100).toFixed(1) : '0';
-  const avgAge = (stats27.sumAge / tot27).toFixed(1);
+  const deltaPct = tot26 > 0 ? ((deltaAbs / tot26) * 100).toFixed(2) : '0.00';
+  const shareComunal = totalComunal27 > 0 ? ((tot27 / totalComunal27) * 100).toFixed(1) : '0.0';
+  const avgAge = (stats27.sumAge / denom).toFixed(1);
 
-  const pctA = (stats27.tramoA / tot27) * 100;
-  const pctB = (stats27.tramoB / tot27) * 100;
-  const pctC = (stats27.tramoC / tot27) * 100;
-  const pctD = (stats27.tramoD / tot27) * 100;
-  const pctX = (stats27.tramoX / tot27) * 100;
+  const pctA = (stats27.tramoA / denom) * 100;
+  const pctB = (stats27.tramoB / denom) * 100;
+  const pctC = (stats27.tramoC / denom) * 100;
+  const pctD = (stats27.tramoD / denom) * 100;
+  const pctX = (stats27.tramoX / denom) * 100;
 
-  const pct60 = (stats27.adultos60Plus / tot27) * 100;
-  const pctInf = (stats27.infancia0_9 / tot27) * 100;
-  const pctMig = (stats27.migrantes / tot27) * 100;
-  const pctDisc = (stats27.discapacidad / tot27) * 100;
+  const pct60 = (stats27.adultos60Plus / denom) * 100;
+  const pctInf = (stats27.infancia0_9 / denom) * 100;
+  const pctMig = (stats27.migrantes / denom) * 100;
+  const pctDisc = (stats27.discapacidad / denom) * 100;
 
   const vulScore = ((pctA * 0.35) + (pct60 * 0.25) + (pctInf * 0.20) + (pctMig * 0.15) + (pctDisc * 0.05)).toFixed(1);
 
@@ -4238,11 +4144,11 @@ function renderFichaContent(centerName) {
   const sortedSectors = Object.entries(stats27.sectors)
     .sort((a, b) => b[1] - a[1])
     .map(([s, cnt]) => {
-      const sLabel = s === 'Sin Datos' ? 'Sin Datos / Por Asignar' : (s.startsWith('Sector ') ? s : `Sector ${s}`);
+      const sLabel = formatSectorDisplay(s);
       return `
       <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800">
         <span class="font-medium text-slate-700 dark:text-slate-300">${sLabel}</span>
-        <span class="font-mono font-bold text-slate-900 dark:text-white">${formatNum(cnt)} <span class="text-[10px] text-slate-400 font-normal">(${((cnt / tot27) * 100).toFixed(1)}%)</span></span>
+        <span class="font-mono font-bold text-slate-900 dark:text-white">${formatNum(cnt)} <span class="text-[10px] text-slate-400 font-normal">(${((cnt / denom) * 100).toFixed(1)}%)</span></span>
       </div>
     `;
     }).join('');
@@ -4283,7 +4189,7 @@ function renderFichaContent(centerName) {
             Red de Salud Municipal de Lampa • Ficha Técnica Oficial
           </span>
           <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-tight">
-            ${centerName}
+            ${normalizeCenterDisplayName(centerName)}
           </h2>
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">${centerType}</span>
         </div>
@@ -4337,7 +4243,7 @@ function renderFichaContent(centerName) {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
       
       <!-- Col 1: FONASA Breakdown & Demographics -->
-      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 space-y-3">
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 space-y-3">
         <h4 class="font-bold text-slate-900 dark:text-white flex items-center justify-between border-b pb-1.5 border-slate-100 dark:border-slate-700">
           <span>Estructura Previsional FONASA</span>
           <span class="font-mono text-[10px] text-slate-400">Total: ${formatNum(tot27)}</span>
@@ -4396,13 +4302,13 @@ function renderFichaContent(centerName) {
         </div>
 
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] flex justify-between text-slate-500 dark:text-slate-400">
-          <span>Mujeres: <strong>${formatNum(stats27.mujeres)}</strong> (${((stats27.mujeres/tot27)*100).toFixed(1)}%)</span>
-          <span>Hombres: <strong>${formatNum(stats27.hombres)}</strong> (${((stats27.hombres/tot27)*100).toFixed(1)}%)</span>
+          <span>Mujeres: <strong>${formatNum(stats27.mujeres)}</strong> (${((stats27.mujeres/denom)*100).toFixed(1)}%)</span>
+          <span>Hombres: <strong>${formatNum(stats27.hombres)}</strong> (${((stats27.hombres/denom)*100).toFixed(1)}%)</span>
         </div>
       </div>
 
       <!-- Col 2: Territorial Sectors & Special Programs -->
-      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 space-y-3">
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 space-y-3">
         <h4 class="font-bold text-slate-900 dark:text-white border-b pb-1.5 border-slate-100 dark:border-slate-700">
           Distribución por Sector y Programas Especiales
         </h4>
@@ -4460,11 +4366,6 @@ function renderFichaContent(centerName) {
 // ==========================================
 // MOTOR DE IMPRESIÓN Y EXPORTACIÓN PDF EJECUTIVA
 // ==========================================
-
-function formatSectorDisplay(s) {
-  if (!s || s === 'Sin Datos') return 'Sin Datos / Por Asignar';
-  return s.startsWith('Sector ') ? s : `Sector ${s}`;
-}
 
 function getActiveFilterSummaryText() {
   const f = state.filters || {};
@@ -4695,13 +4596,19 @@ function downloadExecutivePDF() {
     let table1Rows = [];
     if (isFilteredCenter) {
       const secEntries = Object.entries(agg.sectorsYear || {}).sort((a, b) => (b[1]['2027'] || 0) - (a[1]['2027'] || 0));
+      let sumSec26 = 0, sumSec27 = 0;
       table1Rows = secEntries.map(([sName, vals]) => {
         const v26 = vals['2026'] || 0;
         const v27 = vals['2027'] || 0;
+        sumSec26 += v26;
+        sumSec27 += v27;
         const diff = v27 - v26;
         const pct = v26 > 0 ? `${diff >= 0 ? '+' : ''}${((diff / v26) * 100).toFixed(1)}%` : 'Nuevo';
         return [formatSectorDisplay(sName), formatNum(v26), formatNum(v27), `${diff >= 0 ? '+' : ''}${formatNum(diff)}`, pct];
       });
+      const totSecDiff = sumSec27 - sumSec26;
+      const totSecPct = sumSec26 > 0 ? `${totSecDiff >= 0 ? '+' : ''}${((totSecDiff / sumSec26) * 100).toFixed(2)}%` : '-';
+      table1Rows.push([`TOTAL ${getShortCenterName(f.center).toUpperCase()}`, formatNum(sumSec26), formatNum(sumSec27), `${totSecDiff >= 0 ? '+' : ''}${formatNum(totSecDiff)}`, totSecPct]);
     } else {
       const centerOrder = [
         'Centro de Salud Familiar  José Bauza Frau',
@@ -4733,7 +4640,7 @@ function downloadExecutivePDF() {
       headStyles: { fillColor: [30, 58, 138], textColor: 255, fontStyle: 'bold' },
       columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
       didParseCell: (data) => {
-        if (data.section === 'body' && data.row.raw[0] === 'TOTAL COMUNAL LAMPA') {
+        if (data.section === 'body' && String(data.row.raw[0]).startsWith('TOTAL ')) {
           data.cell.styles.fontStyle = 'bold';
           data.cell.styles.fillColor = [241, 245, 249];
         }
@@ -4912,15 +4819,14 @@ function downloadFichaPDF() {
         else if (it.e <= 59) adu2059 += w;
         else may60 += w;
         if (it.e >= 80) may80 += w;
-        const isMig = it.n && it.n !== 'Chile' && it.n !== 'Desconocido' && it.n !== 'Sin Datos';
-        if (isMig) {
+        if (isMigrante(it.n)) {
           mig += w;
           nations[it.n] = (nations[it.n] || 0) + w;
         }
         if (it.d) disc += w;
         if (it.cd) cuid += w;
         if (it.p) prais += w;
-        if (it.et && it.et !== 'No tiene' && it.et !== 'Sin Datos' && it.et !== 'No responde') etnias += w;
+        if (isPuebloOriginario(it.et)) etnias += w;
         const s = it.s || 'Sin Datos';
         sectors[s] = (sectors[s] || 0) + w;
       }
@@ -4955,7 +4861,7 @@ function downloadFichaPDF() {
     doc.text(`FICHA EJECUTIVA: ${getShortCenterName(centerName).toUpperCase()}`, margin, 11);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
-    doc.text(`${centerName}  •  Red de Salud Municipal de Lampa`, margin, 17.5);
+    doc.text(`${normalizeCenterDisplayName(centerName)}  •  Red de Salud Municipal de Lampa`, margin, 17.5);
     doc.setFontSize(8);
     doc.setTextColor(191, 219, 254);
     doc.text(`Validados 2027: ${formatNum(tot27)} (${shareComunal}% comunal)  |  Generado: ${today}`, margin, 23.5);
@@ -4964,7 +4870,7 @@ function downloadFichaPDF() {
 
     // 4 KPIs row
     const kpis = [
-      { l: 'CRECIMIENTO 26→27', v: `${deltaAbs >= 0 ? '+' : ''}${formatNum(deltaAbs)} (${deltaAbs >= 0 ? '+' : ''}${deltaPct}%)`, s: `${formatNum(tot26)} -> ${formatNum(tot27)}` },
+      { l: 'CRECIMIENTO 26 -> 27', v: `${deltaAbs >= 0 ? '+' : ''}${formatNum(deltaAbs)} (${deltaAbs >= 0 ? '+' : ''}${deltaPct}%)`, s: `${formatNum(tot26)} -> ${formatNum(tot27)}` },
       { l: 'ÍNDICE VULNERABILIDAD', v: `${vulScore} pts`, s: 'Modelo Multicriterio APS' },
       { l: 'EDAD PROMEDIO EST.', v: `${avgAge} años`, s: `60+: ${formatNum(may60)} | 80+: ${formatNum(may80)}` },
       { l: 'GÉNERO (M / H)', v: `${((mujeres / denom) * 100).toFixed(1)}% / ${((hombres / denom) * 100).toFixed(1)}%`, s: `${formatNum(mujeres)} M | ${formatNum(hombres)} H` }
