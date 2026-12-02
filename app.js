@@ -3753,7 +3753,7 @@ window.exportChartPNG = function(canvasId, title) {
     // Title
     ctx.fillStyle = textColor;
     ctx.font = 'bold 20px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(title || 'Observatorio FONASA Lampa', paddingX + 16, 50);
+    ctx.fillText(title || 'Inscritos Validados 2027', paddingX + 16, 50);
 
     // Subtitle
     ctx.fillStyle = subtextColor;
@@ -4438,7 +4438,7 @@ function prepareDocumentForNativePrint(isFichaModal) {
     }
     const today = new Date().toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' });
     printMeta.innerHTML = `
-      <div class="font-bold text-sm text-blue-800">Observatorio de Población Validada FONASA • Red de Salud Municipal de Lampa</div>
+      <div class="font-bold text-sm text-blue-800">Inscritos Validados 2027 • Red de Salud Municipal de Lampa</div>
       <div class="text-[11px] text-slate-600 mt-0.5">${getActiveFilterSummaryText()}</div>
       <div class="text-[10px] text-slate-500 mt-1">Generado: ${today} • Portal Estadístico Anonimizado (Ley 19.628 / Ley 21.719)</div>
     `;
@@ -4524,7 +4524,7 @@ function downloadExecutivePDF() {
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
-    doc.text('OBSERVATORIO DE POBLACIÓN VALIDADA FONASA (2026 - 2027)', margin, 11);
+    doc.text('INSCRITOS VALIDADOS 2027', margin, 11);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.text('Red de Salud Municipal de Lampa • Atención Primaria de Salud (APS)', margin, 17.5);
@@ -4761,7 +4761,7 @@ function downloadExecutivePDF() {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.5);
       doc.setTextColor(148, 163, 184);
-      doc.text('Red de Salud Municipal de Lampa • Observatorio Población Validada FONASA • Datos Anonimizados (Ley 21.719)', margin, pageH - 7);
+      doc.text('Red de Salud Municipal de Lampa • Inscritos Validados 2027 • Datos Anonimizados (Ley 21.719)', margin, pageH - 7);
       doc.text(`Página ${p} de ${pageCount}`, pageW - margin, pageH - 7, { align: 'right' });
     }
 
