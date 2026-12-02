@@ -1,5 +1,5 @@
 {
-  "total_rows": 181299,
+  "total_rows": 181276,
   "years": {
     "2026": {
       "total": 89036,
@@ -97,13 +97,12 @@
       "sectors": {
         "Amarillo": 16193,
         "Verde": 6716,
-        "Sin Datos": 35470,
+        "Sin Datos": 35480,
         "Azul": 16597,
         "Sala Neurodiversa": 65,
         "Sector 1": 6707,
         "Sector 2": 7276,
-        "Lila": 2,
-        "Sector B": 10
+        "Lila": 2
       },
       "migrantes": 8934,
       "discapacidad": 1283,
@@ -139,11 +138,11 @@
         "Italia": 2,
         "Republica Centroafricana": 1,
         "Siria": 2,
-        "Espaa": 5,
+        "España": 5,
         "Tailandia": 1,
-        "Irᮼ/td>": 1,
+        "Irán": 1,
         "El Salvador": 3,
-        "Butᮼ/td>": 1,
+        "Bután": 1,
         "Austria": 1,
         "Cabo Verde": 3,
         "China": 4,
@@ -157,9 +156,9 @@
         "Trinidad Y Tobago": 2
       },
       "etnias": {
-        "No tiene": 68912,
+        "No tiene": 65296,
         "Otro (Especificar)": 10175,
-        "Sin Datos": 7935,
+        "Sin Datos": 11551,
         "Mapuche": 1001,
         "No responde": 159,
         "Chango": 209,
@@ -176,68 +175,68 @@
       }
     },
     "2027": {
-      "total": 92263,
-      "mujeres": 48229,
-      "hombres": 44025,
+      "total": 92240,
+      "mujeres": 48218,
+      "hombres": 44013,
       "intersex": 9,
       "tramos": {
-        "A": 31264,
-        "B": 25220,
-        "C": 12402,
-        "D": 19123,
+        "A": 31258,
+        "B": 25214,
+        "C": 12396,
+        "D": 19118,
         "X": 4254
       },
       "pyramid": {
         "Menos de 1 año": {
           "M": 399,
-          "H": 423
+          "H": 422
         },
         "1 - 4 años": {
-          "M": 2173,
+          "M": 2172,
           "H": 2201
         },
         "5 - 9 años": {
-          "M": 3686,
-          "H": 3764
+          "M": 3685,
+          "H": 3763
         },
         "10 - 14 años": {
           "M": 3761,
           "H": 3873
         },
         "15 - 19 años": {
-          "M": 3700,
+          "M": 3698,
           "H": 3773
         },
         "20 - 24 años": {
-          "M": 3532,
-          "H": 3136
+          "M": 3531,
+          "H": 3135
         },
         "25 - 29 años": {
           "M": 3810,
-          "H": 3258
+          "H": 3257
         },
         "30 - 34 años": {
           "M": 4289,
-          "H": 3492
+          "H": 3487
         },
         "35 - 39 años": {
           "M": 4257,
-          "H": 3557
+          "H": 3556
         },
         "40 - 44 años": {
-          "M": 3550,
-          "H": 3018
+          "M": 3549,
+          "H": 3017
         },
         "45 - 49 años": {
-          "M": 2989,
+          "M": 2988,
           "H": 2575
         },
         "50 - 54 años": {
-          "M": 2767,
+          "M": 2766,
           "H": 2436
         },
         "55 - 59 años": {
-          "M": 2417,
+          "M": 2416,
           "H": 2228
         },
         "60 - 64 años": {
@@ -245,7 +244,7 @@
           "H": 2095
         },
         "65 - 69 años": {
-          "M": 1759,
+          "M": 1758,
           "H": 1657
         },
         "70 - 74 años": {
@@ -253,8 +252,8 @@
           "H": 1118
         },
         "75 - 79 años": {
-          "M": 803,
-          "H": 710
+          "M": 802,
+          "H": 709
         },
         "80 y mas años": {
           "M": 983,
@@ -262,96 +261,90 @@
         }
       },
       "centers": {
-        "Posta de Salud Rural Juan Pablo II de Lampa": 11314,
-        "Centro de Salud Familiar  José Bauza Frau": 48948,
-        "Centro Comunitario de Salud Familiar Batuco": 7307,
-        "Centro de Salud Familiar Batuco": 17130,
-        "Centro Comunitario de Salud Familiar Sol de Septiembre": 7564
+        "Centro de Salud Familiar  José Bauza Frau": 48932,
+        "Centro de Salud Familiar Batuco": 17129,
+        "Posta de Salud Rural Juan Pablo II de Lampa": 11311,
+        "Centro Comunitario de Salud Familiar Batuco": 7306,
+        "Centro Comunitario de Salud Familiar Sol de Septiembre": 7562
       },
       "sectors": {
-        "Sector B": 6565,
-        "Sector A": 4129,
-        "Sin Datos": 24187,
-        "Sector 2": 7666,
-        "Sector 1": 7242,
-        "Azul": 17928,
-        "Amarillo": 17320,
-        "Verde": 7153,
-        "Sala Neurodiversa": 68,
+        "Sin Datos": 23951,
+        "Sector 1": 7277,
+        "Sector A": 4140,
+        "Sector 2": 7668,
+        "Azul": 17992,
+        "Amarillo": 17319,
+        "Sector B": 6615,
+        "Verde": 7195,
+        "Sala Neurodiversa": 78,
         "Lila": 4,
         "Rojo": 1
       },
-      "migrantes": 10953,
+      "migrantes": 11437,
       "discapacidad": 1328,
-      "cuidador": 273,
-      "prais": 1254,
+      "cuidador": 278,
+      "prais": 1270,
       "top_nations": {
-        "Chile": 68514,
-        "Desconocido": 7855,
-        "Venezuela": 5500,
-        "Sin Datos": 4941,
-        "Peru": 1319,
-        "Ecuador": 597,
-        "Colombia": 1081,
-        "Haiti": 1244,
-        "Cabo Verde": 4,
-        "Paraguay": 24,
-        "Argentina": 111,
-        "Cuba": 66,
-        "Republica Dominicana": 40,
-        "Bolivia": 837,
-        "Nicaragua": 6,
-        "No informado": 3,
-        "Espaa": 7,
-        "Dominica": 31,
+        "Sin Datos": 4471,
+        "Chile": 69850,
+        "Desconocido": 6482,
         "China": 9,
-        "Mexico": 5,
-        "Ucrania": 1,
-        "Chad": 13,
-        "Italia": 2,
-        "Honduras": 1,
-        "Surinam": 2,
-        "Irᮼ/td>": 1,
-        "Brasil": 17,
-        "Uruguay": 3,
-        "Estados Unidos De Amrica": 3,
-        "Republica Centroafricana": 2,
-        "Vanuatu": 3,
-        "Togo": 1,
+        "Chad": 9,
+        "Colombia": 1129,
+        "Mexico": 6,
+        "Vanuatu": 2,
+        "No informado": 3,
+        "Venezuela": 5683,
+        "Ecuador": 623,
+        "Argentina": 115,
+        "Brasil": 20,
+        "Peru": 1407,
+        "Bolivia": 883,
+        "Belice": 1,
+        "Haiti": 1334,
+        "Paraguay": 26,
+        "Irán": 1,
         "Francia": 2,
-        "Siria": 1,
-        "El Salvador": 3,
-        "Tailandia": 1,
-        "Brunei": 1,
-        "Butᮼ/td>": 1,
-        "Zimbabwe": 1,
-        "Austria": 1,
+        "Republica Dominicana": 38,
+        "España": 7,
         "India": 1,
+        "Dominica": 36,
+        "Cuba": 67,
+        "Uruguay": 3,
+        "Nicaragua": 8,
+        "Filipinas": 1,
+        "El Salvador": 3,
+        "Siria": 2,
+        "Honduras": 1,
+        "Italia": 2,
+        "Cabo Verde": 1,
+        "Ucrania": 1,
         "Vietnam": 1,
         "Trinidad Y Tobago": 2,
-        "Andorra": 1,
-        "Holanda": 1,
-        "Angola": 1,
-        "Ashmore Y Cartier": 1,
-        "Filipinas": 1
+        "Zimbabwe": 1,
+        "Togo": 1,
+        "Surinam": 2,
+        "Republica Centroafricana": 2,
+        "Estados Unidos De América": 3,
+        "Bélgica": 1
       },
       "etnias": {
-        "No tiene": 74240,
-        "Otro (Especificar)": 10868,
-        "Chango": 217,
-        "Sin Datos": 4936,
-        "Quechua": 160,
-        "Lickanantay": 85,
-        "Mapuche": 1115,
-        "Kawésqar": 39,
-        "Colla": 105,
-        "Rapa Nui": 51,
-        "No responde": 159,
-        "Yagán": 109,
-        "Diaguita": 98,
-        "Aymara": 46,
-        "Alacalufe": 2,
-        "No sabe": 33
+        "Sin Datos": 7660,
+        "No tiene": 71500,
+        "Otro (Especificar)": 10897,
+        "Mapuche": 1136,
+        "Kawésqar": 38,
+        "No sabe": 27,
+        "Chango": 209,
+        "Diaguita": 94,
+        "No responde": 135,
+        "Aymara": 45,
+        "Lickanantay": 82,
+        "Yagán": 105,
+        "Quechua": 166,
+        "Rapa Nui": 44,
+        "Colla": 101,
+        "Alacalufe": 1
       }
     }
   }

@@ -46,10 +46,10 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- Preloaded Official Compact Dataset (Synchronous in-memory load) -->
-  <script src="data.js?v=20261103_1650"></script>
+  <script src="data.js?v=20261202_1030"></script>
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261103_1650">
+  <link rel="stylesheet" href="styles.css?v=20261202_1030">
 </head>
 <body class="h-full bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
@@ -113,8 +113,8 @@
               <span id="status-pulse" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span id="status-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
-            <span id="status-text" class="text-slate-700 dark:text-slate-300">Conectado a Google Sheets</span>
-            <span id="status-count" class="text-slate-400 font-mono text-[11px]">(181.299 reg)</span>
+            <span id="status-text" class="text-slate-700 dark:text-slate-300">Base Oficial Validada 2027</span>
+            <span id="status-count" class="text-slate-400 font-mono text-[11px]">(181.276 reg)</span>
           </div>
 
           <!-- Refresh Data Button -->
@@ -185,7 +185,7 @@
 
           <div class="flex items-center space-x-3">
             <span id="filtered-records-text" class="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Mostrando <strong id="filter-count-num" class="text-slate-900 dark:text-white font-mono">181.299</strong> de 181.299 registros
+              Mostrando <strong id="filter-count-num" class="text-slate-900 dark:text-white font-mono">181.276</strong> de 181.276 registros
             </span>
             <button id="btn-reset-filters" class="text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline flex items-center space-x-1">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -475,11 +475,11 @@
           </div>
           <div>
             <div id="kpi-total-validados" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight">
-              92.263
+              92.240
             </div>
             <div class="mt-1 flex items-center gap-1.5 text-xs">
               <span id="kpi-total-badge" class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center">
-                ↑ +3.6% (+3.227)
+                ↑ +3.6% (+3.204)
               </span>
               <span class="text-slate-400">vs 2026</span>
             </div>
@@ -506,8 +506,8 @@
               <div id="kpi-gender-bar" class="bg-pink-500 h-2 rounded-l-full" style="width: 52.3%"></div>
             </div>
             <div class="flex justify-between text-[11px] text-slate-400 font-mono">
-              <span id="kpi-mujeres-count">48.229</span>
-              <span id="kpi-hombres-count">44.025</span>
+              <span id="kpi-mujeres-count">48.218</span>
+              <span id="kpi-hombres-count">44.013</span>
             </div>
           </div>
         </div>
@@ -524,7 +524,7 @@
           </div>
           <div>
             <div id="kpi-vulnerables-count" class="text-2xl sm:text-3xl font-extrabold text-teal-600 dark:text-teal-400 font-mono tracking-tight">
-              56.484
+              56.472
             </div>
             <div class="mt-1 flex items-center justify-between text-xs">
               <span id="kpi-vulnerables-pct" class="font-bold text-slate-700 dark:text-slate-300">61.2% del total</span>
@@ -545,10 +545,10 @@
           </div>
           <div>
             <div id="kpi-adultos-mayores" class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 font-mono tracking-tight">
-              12.457
+              13.187
             </div>
             <div class="mt-1 flex items-center justify-between text-xs">
-              <span id="kpi-adultos-pct" class="font-bold text-slate-700 dark:text-slate-300">13.5% del total</span>
+              <span id="kpi-adultos-pct" class="font-bold text-slate-700 dark:text-slate-300">14.3% del total</span>
               <span class="text-[11px] text-slate-400">80+ años: 1.694</span>
             </div>
           </div>
@@ -566,11 +566,11 @@
           </div>
           <div>
             <div id="kpi-migrantes-count" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 font-mono tracking-tight">
-              10.953
+              11.437
             </div>
             <div class="mt-1 flex items-center justify-between text-xs">
-              <span id="kpi-migrantes-pct" class="font-bold text-slate-700 dark:text-slate-300">11.9% del total</span>
-              <span class="text-emerald-600 dark:text-emerald-400 font-semibold font-mono text-[11px]">↑ +22.6% vs '26</span>
+              <span id="kpi-migrantes-pct" class="font-bold text-slate-700 dark:text-slate-300">12.4% del total</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-semibold font-mono text-[11px]">↑ +28.0% vs '26</span>
             </div>
           </div>
         </div>
@@ -592,11 +592,11 @@
             </div>
             <div class="flex justify-between items-center">
               <span class="text-slate-500">Cuidadores:</span>
-              <strong id="kpi-cuidadores" class="font-mono text-slate-800 dark:text-slate-200">273</strong>
+              <strong id="kpi-cuidadores" class="font-mono text-slate-800 dark:text-slate-200">278</strong>
             </div>
             <div class="flex justify-between items-center">
               <span class="text-slate-500">Beneficiarios PRAIS:</span>
-              <strong id="kpi-prais" class="font-mono text-slate-800 dark:text-slate-200">1.254</strong>
+              <strong id="kpi-prais" class="font-mono text-slate-800 dark:text-slate-200">1.270</strong>
             </div>
           </div>
         </div>
@@ -799,36 +799,36 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-5 shadow-sm">
             <span class="text-xs uppercase font-bold tracking-wider text-blue-200">Crecimiento Neto Comunal</span>
-            <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-1">+3.227</div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-1">+3.204</div>
             <div class="mt-2 text-xs flex items-center justify-between text-blue-100">
-              <span>+3.62% de incremento</span>
-              <span class="font-mono text-[11px]">89.036 → 92.263</span>
+              <span>+3.60% de incremento</span>
+              <span class="font-mono text-[11px]">89.036 → 92.240</span>
             </div>
           </div>
 
           <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-sm">
             <span class="text-xs uppercase font-bold tracking-wider text-emerald-200">Explosión Fonasa Tramo A</span>
-            <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-1">+8.198</div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-1">+8.192</div>
             <div class="mt-2 text-xs flex items-center justify-between text-emerald-100">
-              <span>+35.54% de aumento</span>
-              <span class="font-mono text-[11px]">23.066 → 31.264</span>
+              <span>+35.52% de aumento</span>
+              <span class="font-mono text-[11px]">23.066 → 31.258</span>
             </div>
           </div>
 
           <div class="bg-gradient-to-br from-violet-600 to-purple-700 text-white rounded-2xl p-5 shadow-sm">
             <span class="text-xs uppercase font-bold tracking-wider text-violet-200">Aporte Población Migrante</span>
-            <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-1">+2.019</div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-1">+2.503</div>
             <div class="mt-2 text-xs flex items-center justify-between text-violet-100">
-              <span>62.6% del crecimiento neto</span>
-              <span class="font-mono text-[11px]">8.934 → 10.953</span>
+              <span>78.1% del crecimiento neto</span>
+              <span class="font-mono text-[11px]">8.934 → 11.437</span>
             </div>
           </div>
 
           <div class="bg-gradient-to-br from-amber-600 to-orange-700 text-white rounded-2xl p-5 shadow-sm">
             <span class="text-xs uppercase font-bold tracking-wider text-amber-200">Envejecimiento (60+ años)</span>
-            <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-1">+899</div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono mt-1">+818</div>
             <div class="mt-2 text-xs flex items-center justify-between text-amber-100">
-              <span>+7.78% en tercera edad</span>
+              <span>+6.61% en tercera edad</span>
               <span class="font-mono text-[11px]">70-74 años: +9.3%</span>
             </div>
           </div>
@@ -1519,7 +1519,7 @@
                 <div id="sim-presupuesto-2027" class="text-2xl sm:text-3xl font-extrabold font-mono text-blue-600 dark:text-blue-400 mt-1">
                   $14.113.000.000
                 </div>
-                <span id="sim-subtext-2027" class="text-xs text-slate-400 font-mono">Basado en 92.263 validados</span>
+                <span id="sim-subtext-2027" class="text-xs text-slate-400 font-mono">Basado en 92.240 validados</span>
               </div>
             </div>
 
@@ -1529,10 +1529,10 @@
                 <div>
                   <span id="sim-banner-title" class="text-xs uppercase font-bold text-emerald-200 tracking-wider">Incremento Presupuestario Neto para Lampa</span>
                   <div id="sim-incremento-neto" class="text-3xl sm:text-4xl font-extrabold font-mono mt-1">
-                    +$493.630.000 CLP / año
+                    +$490.039.200 CLP / año
                   </div>
                   <p id="sim-banner-desc" class="text-xs text-emerald-100 mt-1">
-                    Fondos adicionales generados por los <strong>+3.227 nuevos inscritos validados</strong> en el proceso 2027.
+                    Fondos adicionales generados por los <strong>+3.204 nuevos inscritos validados</strong> en el proceso 2027.
                   </p>
                 </div>
                 <div class="text-right">
@@ -2056,6 +2056,6 @@
   </div>
 
     <!-- Application Logic Script -->
-  <script src="app.js?v=20261103_1650"></script>
+  <script src="app.js?v=20261202_1030"></script>
 </body>
 </html>

@@ -8,10 +8,10 @@ Dashboard analítico web interactivo de alto rendimiento desarrollado en **HTML5
 ## 🚀 Enlace de Datos en Vivo
 El dashboard se sincroniza automáticamente con la planilla oficial publicada en Google Sheets:
 * **URL Fuente:** `https://docs.google.com/spreadsheets/d/e/2PACX-1vQNvnBL8JmRnslsqopUX2KNx4uIgf887KyudrbCqwCXhCMyctxMH8phe0ZitiT2en6e4Rw5jSIySdVK/pub?gid=1673594557&single=true&output=csv`
-* **Registros totales procesados:** **181.299 registros individuales**
+* **Registros totales procesados:** **181.276 registros individuales**
   - **Proceso 2026:** 89.036 validados (Corte 30/09/2025)
-  - **Proceso 2027:** 92.263 validados (Corte 30/09/2026)
-  - **Crecimiento comunal:** **+3.227 inscritos (+3.62%)**
+  - **Proceso 2027:** 92.240 validados (Corte 30/09/2026)
+  - **Crecimiento comunal:** **+3.204 inscritos (+3.60%)**
 
 ---
 
@@ -83,7 +83,7 @@ Validados 2026-2027 Web/
 ├── index.html                  # Estructura principal, KPIs, tabs y filtros
 ├── styles.css                  # Estilos visuales, tipografías, animaciones y soporte para impresión
 ├── app.js                      # Motor de carga, filtros cruzados en memoria y gráficos Chart.js
-├── data.csv                    # Copia local limpia del CSV oficial (181.299 filas)
+├── data.csv                    # Copia local limpia del CSV oficial (181.276 filas)
 ├── summary.json                # Resumen precalculado de respaldo
 ├── iniciar_servidor.command    # Lanzador de un solo clic para macOS
 └── README.md                   # Documentación técnica y funcional

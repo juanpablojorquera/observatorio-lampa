@@ -57,7 +57,7 @@ const state = {
 };
 
 // Embedded Official Summary Fallback (enables instant offline load even in file:/// protocol without CORS error)
-const EMBEDDED_SUMMARY = {"total_rows": 181299, "years": {"2026": {"total": 89036, "mujeres": 46616, "hombres": 42411, "intersex": 9, "tramos": {"D": 18549, "C": 13414, "A": 23066, "B": 29439, "X": 4568}, "pyramid": {"Menos de 1 año": {"M": 386, "H": 395}, "1 - 4 años": {"M": 2339, "H": 2330}, "5 - 9 años": {"M": 3627, "H": 3772}, "10 - 14 años": {"M": 3606, "H": 3721}, "15 - 19 años": {"M": 3509, "H": 3523}, "20 - 24 años": {"M": 3432, "H": 3121}, "25 - 29 años": {"M": 3738, "H": 3159}, "30 - 34 años": {"M": 4321, "H": 3393}, "35 - 39 años": {"M": 4012, "H": 3315}, "40 - 44 años": {"M": 3336, "H": 2853}, "45 - 49 años": {"M": 2817, "H": 2383}, "50 - 54 años": {"M": 2657, "H": 2421}, "55 - 59 años": {"M": 2340, "H": 2152}, "60 - 64 años": {"M": 2068, "H": 1999}, "65 - 69 años": {"M": 1682, "H": 1534}, "70 - 74 años": {"M": 1076, "H": 1030}, "75 - 79 años": {"M": 747, "H": 657}, "80 y mas años": {"M": 923, "H": 653}}, "centers": {"Centro de Salud Familiar  José Bauza Frau": 47336, "Centro Comunitario de Salud Familiar Batuco": 7082, "Centro Comunitario de Salud Familiar Sol de Septiembre": 6962, "Posta de Salud Rural Juan Pablo II de Lampa": 10803, "Centro de Salud Familiar Batuco": 16853}, "sectors": {"Amarillo": 16193, "Verde": 6716, "Sin Datos": 35475, "Azul": 16597, "Sala Neurodiversa": 65, "Sector 1": 6707, "Sector 2": 7276, "Lila": 2, "CECOSF": 5}, "migrantes": 8934, "discapacidad": 1283, "cuidador": 264, "prais": 1183, "top_nations": {"Chile": 64571, "Sin Datos": 7940, "Desconocido": 7591, "Venezuela": 4581, "Haiti": 1044, "Ecuador": 446, "Peru": 1070, "Colombia": 868, "Togo": 1, "Bolivia": 618, "Mexico": 5, "Brasil": 16, "Argentina": 95, "Dominica": 27, "Paraguay": 22, "Republica Dominicana": 29, "Brunei": 1, "Cuba": 48, "Chad": 11, "Francia": 2, "Uruguay": 3, "Nicaragua": 6, "Zimbabwe": 1, "No informado": 2, "Vanuatu": 3, "Surinam": 2, "Italia": 2, "Republica Centroafricana": 1, "Siria": 2, "Espaa": 5, "Tailandia": 1, "Irᮼ/td>": 1, "El Salvador": 3, "Butᮼ/td>": 1, "Austria": 1, "Cabo Verde": 3, "China": 4, "Ucrania": 1, "Honduras": 1, "Filipinas": 1, "Holanda": 1, "Ashmore Y Cartier": 1, "Vietnam": 1, "Andorra": 1, "Trinidad Y Tobago": 2}, "etnias": {"No tiene": 65296, "Otro (Especificar)": 10175, "Sin Datos": 11551, "Mapuche": 1001, "No responde": 159, "Chango": 209, "Colla": 101, "Diaguita": 90, "Rapa Nui": 44, "Quechua": 129, "Lickanantay": 82, "Aymara": 40, "No sabe": 18, "Yagᮼ/td>": 104, "Kaw鳱ar": 35, "Alacalufe": 2}}, "2027": {"total": 92263, "mujeres": 48229, "hombres": 44025, "intersex": 9, "tramos": {"D": 19123, "B": 25220, "A": 31264, "C": 12402, "X": 4254}, "pyramid": {"Menos de 1 año": {"M": 399, "H": 423}, "1 - 4 años": {"M": 2173, "H": 2201}, "5 - 9 años": {"M": 3686, "H": 3764}, "10 - 14 años": {"M": 3761, "H": 3873}, "15 - 19 años": {"M": 3700, "H": 3773}, "20 - 24 años": {"M": 3532, "H": 3136}, "25 - 29 años": {"M": 3810, "H": 3258}, "30 - 34 años": {"M": 4289, "H": 3492}, "35 - 39 años": {"M": 4257, "H": 3557}, "40 - 44 años": {"M": 3550, "H": 3018}, "45 - 49 años": {"M": 2989, "H": 2575}, "50 - 54 años": {"M": 2767, "H": 2436}, "55 - 59 años": {"M": 2417, "H": 2228}, "60 - 64 años": {"M": 2170, "H": 2095}, "65 - 69 años": {"M": 1759, "H": 1657}, "70 - 74 años": {"M": 1184, "H": 1118}, "75 - 79 años": {"M": 803, "H": 710}, "80 y mas años": {"M": 983, "H": 711}}, "centers": {"Posta de Salud Rural Juan Pablo II de Lampa": 11314, "Centro de Salud Familiar  José Bauza Frau": 48948, "Centro Comunitario de Salud Familiar Batuco": 7307, "Centro de Salud Familiar Batuco": 17130, "Centro Comunitario de Salud Familiar Sol de Septiembre": 7564}, "sectors": {"Sin Datos": 34615, "Amarillo": 17574, "Verde": 7159, "Sector 2": 7666, "Azul": 17932, "Sala Neurodiversa": 68, "Lila": 4, "Sector 1": 7239, "Rojo": 1, "CECOSF": 5}, "migrantes": 10953, "discapacidad": 1328, "cuidador": 273, "prais": 1254, "top_nations": {"Chile": 68514, "Desconocido": 7855, "Venezuela": 5500, "Sin Datos": 4941, "Peru": 1319, "Ecuador": 597, "Colombia": 1081, "Haiti": 1244, "Cabo Verde": 4, "Paraguay": 24, "Argentina": 111, "Cuba": 66, "Republica Dominicana": 40, "Bolivia": 837, "Nicaragua": 6, "No informado": 3, "Espaa": 7, "Dominica": 31, "China": 9, "Mexico": 5, "Ucrania": 1, "Chad": 13, "Italia": 2, "Honduras": 1, "Surinam": 2, "Irᮼ/td>": 1, "Brasil": 17, "Uruguay": 3, "Estados Unidos De Amrica": 3, "Republica Centroafricana": 2, "Vanuatu": 3, "Togo": 1, "Francia": 2, "Siria": 1, "El Salvador": 3, "Tailandia": 1, "Brunei": 1, "Butᮼ/td>": 1, "Zimbabwe": 1, "Austria": 1, "India": 1, "Vietnam": 1, "Trinidad Y Tobago": 2, "Andorra": 1, "Holanda": 1, "Angola": 1, "Ashmore Y Cartier": 1, "Filipinas": 1}, "etnias": {"No tiene": 70634, "Otro (Especificar)": 10868, "Sin Datos": 8542, "Chango": 217, "Quechua": 160, "Lickanantay": 85, "Mapuche": 1115, "Kaw鳱ar": 39, "Colla": 105, "Rapa Nui": 51, "No responde": 159, "Yagᮼ/td>": 109, "Diaguita": 98, "Aymara": 46, "Alacalufe": 2, "No sabe": 33}}}};
+const EMBEDDED_SUMMARY = {"total_rows": 181276, "years": {"2026": {"total": 89036, "mujeres": 46616, "hombres": 42411, "intersex": 9, "tramos": {"A": 23066, "B": 29439, "C": 13414, "D": 18549, "X": 4568}, "pyramid": {"Menos de 1 año": {"M": 386, "H": 395}, "1 - 4 años": {"M": 2339, "H": 2330}, "5 - 9 años": {"M": 3627, "H": 3772}, "10 - 14 años": {"M": 3606, "H": 3721}, "15 - 19 años": {"M": 3509, "H": 3523}, "20 - 24 años": {"M": 3432, "H": 3121}, "25 - 29 años": {"M": 3738, "H": 3159}, "30 - 34 años": {"M": 4321, "H": 3393}, "35 - 39 años": {"M": 4012, "H": 3315}, "40 - 44 años": {"M": 3336, "H": 2853}, "45 - 49 años": {"M": 2817, "H": 2383}, "50 - 54 años": {"M": 2657, "H": 2421}, "55 - 59 años": {"M": 2340, "H": 2152}, "60 - 64 años": {"M": 2068, "H": 1999}, "65 - 69 años": {"M": 1682, "H": 1534}, "70 - 74 años": {"M": 1076, "H": 1030}, "75 - 79 años": {"M": 747, "H": 657}, "80 y mas años": {"M": 923, "H": 653}}, "centers": {"Centro de Salud Familiar  José Bauza Frau": 47336, "Centro Comunitario de Salud Familiar Batuco": 7082, "Centro Comunitario de Salud Familiar Sol de Septiembre": 6962, "Posta de Salud Rural Juan Pablo II de Lampa": 10803, "Centro de Salud Familiar Batuco": 16853}, "sectors": {"Amarillo": 16193, "Verde": 6716, "Sin Datos": 35480, "Azul": 16597, "Sala Neurodiversa": 65, "Sector 1": 6707, "Sector 2": 7276, "Lila": 2}, "migrantes": 8934, "discapacidad": 1283, "cuidador": 264, "prais": 1183, "top_nations": {"Chile": 64571, "Sin Datos": 7940, "Desconocido": 7591, "Venezuela": 4581, "Haiti": 1044, "Ecuador": 446, "Peru": 1070, "Colombia": 868, "Togo": 1, "Bolivia": 618, "Mexico": 5, "Brasil": 16, "Argentina": 95, "Dominica": 27, "Paraguay": 22, "Republica Dominicana": 29, "Brunei": 1, "Cuba": 48, "Chad": 11, "Francia": 2, "Uruguay": 3, "Nicaragua": 6, "Zimbabwe": 1, "No informado": 2, "Vanuatu": 3, "Surinam": 2, "Italia": 2, "Republica Centroafricana": 1, "Siria": 2, "España": 5, "Tailandia": 1, "Irán": 1, "El Salvador": 3, "Bután": 1, "Austria": 1, "Cabo Verde": 3, "China": 4, "Ucrania": 1, "Honduras": 1, "Filipinas": 1, "Holanda": 1, "Ashmore Y Cartier": 1, "Vietnam": 1, "Andorra": 1, "Trinidad Y Tobago": 2}, "etnias": {"No tiene": 65296, "Otro (Especificar)": 10175, "Sin Datos": 11551, "Mapuche": 1001, "No responde": 159, "Chango": 209, "Colla": 101, "Diaguita": 90, "Rapa Nui": 44, "Quechua": 129, "Lickanantay": 82, "Aymara": 40, "No sabe": 18, "Yagán": 104, "Kawésqar": 35, "Alacalufe": 2}}, "2027": {"total": 92240, "mujeres": 48218, "hombres": 44013, "intersex": 9, "tramos": {"A": 31258, "B": 25214, "C": 12396, "D": 19118, "X": 4254}, "pyramid": {"Menos de 1 año": {"M": 399, "H": 422}, "1 - 4 años": {"M": 2172, "H": 2201}, "5 - 9 años": {"M": 3685, "H": 3763}, "10 - 14 años": {"M": 3761, "H": 3873}, "15 - 19 años": {"M": 3698, "H": 3773}, "20 - 24 años": {"M": 3531, "H": 3135}, "25 - 29 años": {"M": 3810, "H": 3257}, "30 - 34 años": {"M": 4289, "H": 3487}, "35 - 39 años": {"M": 4257, "H": 3556}, "40 - 44 años": {"M": 3549, "H": 3017}, "45 - 49 años": {"M": 2988, "H": 2575}, "50 - 54 años": {"M": 2766, "H": 2436}, "55 - 59 años": {"M": 2416, "H": 2228}, "60 - 64 años": {"M": 2170, "H": 2095}, "65 - 69 años": {"M": 1758, "H": 1657}, "70 - 74 años": {"M": 1184, "H": 1118}, "75 - 79 años": {"M": 802, "H": 709}, "80 y mas años": {"M": 983, "H": 711}}, "centers": {"Centro de Salud Familiar  José Bauza Frau": 48932, "Centro de Salud Familiar Batuco": 17129, "Posta de Salud Rural Juan Pablo II de Lampa": 11311, "Centro Comunitario de Salud Familiar Batuco": 7306, "Centro Comunitario de Salud Familiar Sol de Septiembre": 7562}, "sectors": {"Sin Datos": 23951, "Sector 1": 7277, "Sector A": 4140, "Sector 2": 7668, "Azul": 17992, "Amarillo": 17319, "Sector B": 6615, "Verde": 7195, "Sala Neurodiversa": 78, "Lila": 4, "Rojo": 1}, "migrantes": 11437, "discapacidad": 1328, "cuidador": 278, "prais": 1270, "top_nations": {"Sin Datos": 4471, "Chile": 69850, "Desconocido": 6482, "China": 9, "Chad": 9, "Colombia": 1129, "Mexico": 6, "Vanuatu": 2, "No informado": 3, "Venezuela": 5683, "Ecuador": 623, "Argentina": 115, "Brasil": 20, "Peru": 1407, "Bolivia": 883, "Belice": 1, "Haiti": 1334, "Paraguay": 26, "Irán": 1, "Francia": 2, "Republica Dominicana": 38, "España": 7, "India": 1, "Dominica": 36, "Cuba": 67, "Uruguay": 3, "Nicaragua": 8, "Filipinas": 1, "El Salvador": 3, "Siria": 2, "Honduras": 1, "Italia": 2, "Cabo Verde": 1, "Ucrania": 1, "Vietnam": 1, "Trinidad Y Tobago": 2, "Zimbabwe": 1, "Togo": 1, "Surinam": 2, "Republica Centroafricana": 2, "Estados Unidos De América": 3, "Bélgica": 1}, "etnias": {"Sin Datos": 7660, "No tiene": 71500, "Otro (Especificar)": 10897, "Mapuche": 1136, "Kawésqar": 38, "No sabe": 27, "Chango": 209, "Diaguita": 94, "No responde": 135, "Aymara": 45, "Lickanantay": 82, "Yagán": 105, "Quechua": 166, "Rapa Nui": 44, "Colla": 101, "Alacalufe": 1}}}};
 
 // Age Bracket Constants (18 Official Chilean APS / FONASA Groups)
 const AGE_BRACKETS = [
@@ -666,7 +666,7 @@ function updateSectorFilterOptions() {
   const sectorsByCenter = {
     'Centro de Salud Familiar  José Bauza Frau': ['Azul', 'Amarillo', 'Verde', 'Sala Neurodiversa', 'Sin Datos'],
     'Centro de Salud Familiar Batuco': ['Sector 1', 'Sector 2', 'Sin Datos'],
-    'Posta de Salud Rural Juan Pablo II de Lampa': ['Sector A', 'Sector B', 'Amarillo', 'Sin Datos'],
+    'Posta de Salud Rural Juan Pablo II de Lampa': ['Sector A', 'Sector B', 'Sin Datos'],
     'Centro Comunitario de Salud Familiar Sol de Septiembre': ['Sin Datos'],
     'Centro Comunitario de Salud Familiar Batuco': ['Sin Datos']
   };
@@ -715,61 +715,33 @@ function hideLoading() {
 
 // Data Fetch & Parse Pipeline
 async function loadData(forceRefresh = false) {
-  // 1. If compact offline data is available and not forcing remote refresh, unpack synchronously (zero delay, zero CORS)
+  // 1. If compact offline data is available and not forcing refresh, unpack synchronously (zero delay, zero CORS)
   if (!forceRefresh && typeof window !== 'undefined' && window.OFFLINE_COMPACT_DATA) {
-    unpackCompactData(window.OFFLINE_COMPACT_DATA, 'Base Oficial Validada (Local)');
-    // Background sync: attempt to load official Google Sheets to sync live Column M (Nº de Ficha)
-    if (typeof navigator !== 'undefined' && navigator.onLine) {
-      setTimeout(() => {
-        fetch(GOOGLE_SHEETS_CSV_URL)
-          .then(res => {
-            if (res.ok) return res.text();
-            throw new Error(`HTTP ${res.status}`);
-          })
-          .then(text => {
-            if (text && text.length > 5000) {
-              parseCSVText(text, 'Google Sheets (En Vivo)');
-            }
-          })
-          .catch(err => {
-            console.log('Background Google Sheets sync skipped (using offline data):', err.message);
-          });
-      }, 500);
-    }
+    unpackCompactData(window.OFFLINE_COMPACT_DATA, 'Base Oficial Validada 2027');
     return;
   }
 
-  showLoading('Conectando con Google Sheets', 'Descargando datos oficiales de población...', 20);
+  showLoading('Actualizando Base de Datos', 'Descargando base oficial actualizada...', 20);
   
   let csvText = null;
-  let sourceName = 'Google Sheets (En Vivo)';
+  let sourceName = 'Base Oficial Validada 2027 (CSV)';
 
   try {
-    // Attempt 1: Fetch live Google Sheets CSV
-    const response = await fetch(GOOGLE_SHEETS_CSV_URL + (forceRefresh ? `&_t=${Date.now()}` : ''), {
+    // Attempt 1: Fetch updated local/hosted data.csv
+    const localResp = await fetch(LOCAL_CSV_FALLBACK + (forceRefresh ? `?_t=${Date.now()}` : ''), {
       cache: forceRefresh ? 'no-cache' : 'default'
     });
-    
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    showLoading('Descarga Exitosa', 'Procesando 181.299 registros...', 50);
-    csvText = await response.text();
+    if (!localResp.ok) throw new Error(`HTTP ${localResp.status}`);
+    showLoading('Descarga Exitosa', 'Procesando 181.276 registros...', 50);
+    csvText = await localResp.text();
   } catch (err) {
-    console.warn('Google Sheets live fetch error, trying local fallback:', err);
-    try {
-      // Attempt 2: Fetch local data.csv
-      const localResp = await fetch(LOCAL_CSV_FALLBACK);
-      if (!localResp.ok) throw new Error('Local file fetch blocked');
-      csvText = await localResp.text();
-      sourceName = 'Archivo Local (data.csv)';
-    } catch (err2) {
-      console.warn('Local fetch error (possibly CORS on file:// protocol):', err2);
-    }
+    console.warn('Local CSV fetch error (possibly CORS on file:// protocol):', err);
   }
 
   if (csvText) {
     parseCSVText(csvText, sourceName);
   } else if (typeof window !== 'undefined' && window.OFFLINE_COMPACT_DATA) {
-    unpackCompactData(window.OFFLINE_COMPACT_DATA, 'Base Oficial Validada (Local)');
+    unpackCompactData(window.OFFLINE_COMPACT_DATA, 'Base Oficial Validada 2027');
   } else {
     // If both network and local fetch fail (e.g. running from file:/// with browser CORS blocks),
     // load precomputed official summary so the app works 100% offline without error
@@ -1177,13 +1149,22 @@ function processParsedRecords(rows, sourceName) {
     // Nacionalidad cleanup
     let cleanNat = (r['NACIONALIDAD'] || 'Sin Datos').trim();
     if (cleanNat === '0' || cleanNat === '') cleanNat = 'Sin Datos';
+    else if (cleanNat === 'Irᮼ/td>') cleanNat = 'Irán';
+    else if (cleanNat === 'Butᮼ/td>') cleanNat = 'Bután';
+    else if (cleanNat === 'B鬧ica') cleanNat = 'Bélgica';
+    else if (cleanNat === 'Espaa') cleanNat = 'España';
+    else if (cleanNat === 'Estados Unidos De Amrica') cleanNat = 'Estados Unidos De América';
 
     // Extract exact Column M Ficha value
     const fichaVal = extractFichaFromRawRow(r);
 
-    const isDisc = Boolean(disc && (disc.trim().toUpperCase() === 'SI' || disc.trim() === '1'));
-    const isCuid = Boolean(cuid && (cuid.trim().toUpperCase() === 'SI' || cuid.trim() === '1'));
-    const isPrais = Boolean(prais && (prais.trim().toUpperCase() === 'SI' || prais.trim() === '1'));
+    const discNorm = disc ? disc.trim().toUpperCase() : '';
+    const cuidNorm = cuid ? cuid.trim().toUpperCase() : '';
+    const praisNorm = prais ? prais.trim().toUpperCase() : '';
+
+    const isDisc = Boolean(discNorm === 'SI' || discNorm === 'SÍ' || discNorm === '1' || discNorm === 'DISCAPACITADO');
+    const isCuid = Boolean(cuidNorm === 'SI' || cuidNorm === 'SÍ' || cuidNorm === '1');
+    const isPrais = Boolean(praisNorm === 'SI' || praisNorm === 'SÍ' || praisNorm === '1');
 
     // Compact item representation
     const item = {
@@ -4396,16 +4377,17 @@ function updateSimuladorCalculations() {
   const isFilteredCenter = state.filters && state.filters.center !== 'ALL';
   const fCenter = isFilteredCenter ? state.filters.center : null;
 
+  const compCentros = state.comparativeData && state.comparativeData.centros ? state.comparativeData.centros : null;
   const centers = [
-    { key: 'Centro de Salud Familiar  José Bauza Frau', name: 'CESFAM José Bauza Frau', v26: 47336, v27: 48948 },
-    { key: 'Centro de Salud Familiar Batuco', name: 'CESFAM Batuco', v26: 16853, v27: 17130 },
-    { key: 'Posta de Salud Rural Juan Pablo II de Lampa', name: 'PSR Juan Pablo II de Lampa', v26: 10803, v27: 11314 },
-    { key: 'Centro Comunitario de Salud Familiar Sol de Septiembre', name: 'CECOSF Sol de Septiembre', v26: 6962, v27: 7564 },
-    { key: 'Centro Comunitario de Salud Familiar Batuco', name: 'CECOSF Batuco', v26: 7082, v27: 7307 }
+    { key: 'Centro de Salud Familiar  José Bauza Frau', name: 'CESFAM José Bauza Frau', v26: compCentros?.['Centro de Salud Familiar  José Bauza Frau']?.['26'] ?? 47336, v27: compCentros?.['Centro de Salud Familiar  José Bauza Frau']?.['27'] ?? 48932 },
+    { key: 'Centro de Salud Familiar Batuco', name: 'CESFAM Batuco', v26: compCentros?.['Centro de Salud Familiar Batuco']?.['26'] ?? 16853, v27: compCentros?.['Centro de Salud Familiar Batuco']?.['27'] ?? 17129 },
+    { key: 'Posta de Salud Rural Juan Pablo II de Lampa', name: 'PSR Juan Pablo II de Lampa', v26: compCentros?.['Posta de Salud Rural Juan Pablo II de Lampa']?.['26'] ?? 10803, v27: compCentros?.['Posta de Salud Rural Juan Pablo II de Lampa']?.['27'] ?? 11311 },
+    { key: 'Centro Comunitario de Salud Familiar Sol de Septiembre', name: 'CECOSF Sol de Septiembre', v26: compCentros?.['Centro Comunitario de Salud Familiar Sol de Septiembre']?.['26'] ?? 6962, v27: compCentros?.['Centro Comunitario de Salud Familiar Sol de Septiembre']?.['27'] ?? 7562 },
+    { key: 'Centro Comunitario de Salud Familiar Batuco', name: 'CECOSF Batuco', v26: compCentros?.['Centro Comunitario de Salud Familiar Batuco']?.['26'] ?? 7082, v27: compCentros?.['Centro Comunitario de Salud Familiar Batuco']?.['27'] ?? 7306 }
   ];
 
-  let total26 = 89036;
-  let total27 = 92263;
+  let total26 = centers.reduce((sum, c) => sum + c.v26, 0);
+  let total27 = centers.reduce((sum, c) => sum + c.v27, 0);
 
   if (isFilteredCenter) {
     const matched = centers.find(c => c.key === fCenter);

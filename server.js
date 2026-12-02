@@ -19,10 +19,9 @@ let lastSyncTimestamp = new Date().toISOString();
 let syncStatus = {
   connected: true,
   lastSync: lastSyncTimestamp,
-  rowCount: 181299,
-  url: GOOGLE_SHEETS_CSV_URL,
-  gid: "1673594557",
-  source: "Google Sheets (Oficial)"
+  rowCount: 181276,
+  url: LOCAL_CSV_PATH,
+  source: "Base Oficial Validada 2027 (data.csv)"
 };
 
 // Enable gzip/deflate compression
@@ -40,35 +39,18 @@ app.use((req, res, next) => {
   next();
 });
 
-// Helper: fetch latest CSV from Google Sheets with fallback
-async function fetchGoogleSheetsData(force = false) {
+// Helper: load updated official local CSV (data.csv)
+async function loadOfficialCsvData(force = false) {
   if (!force && cachedCsvData) {
     return cachedCsvData;
   }
 
   try {
-    console.log(`[Google Sheets] Sincronizando con GID 1673594557...`);
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
-
-    const response = await fetch(GOOGLE_SHEETS_CSV_URL + `&_ts=${Date.now()}`, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; FonasaAnalyticsBot/1.0)"
-      }
-    });
-    clearTimeout(timeout);
-
-    if (!response.ok) {
-      throw new Error(`Google Sheets respondió con código HTTP ${response.status}`);
+    if (!fs.existsSync(LOCAL_CSV_PATH)) {
+      throw new Error("Archivo local data.csv no encontrado");
     }
-
-    const text = await response.text();
-    if (!text || text.trim().startsWith("<") || text.length < 1000) {
-      throw new Error("La respuesta de Google Sheets no contiene formato CSV válido");
-    }
-
-    const lines = text.split("\n");
+    const text = fs.readFileSync(LOCAL_CSV_PATH, "utf-8");
+    const lines = text.trim().split("\n");
     const validRows = lines.length > 1 ? lines.length - 1 : 0;
 
     cachedCsvData = text;
@@ -77,23 +59,13 @@ async function fetchGoogleSheetsData(force = false) {
       connected: true,
       lastSync: lastSyncTimestamp,
       rowCount: validRows,
-      url: GOOGLE_SHEETS_CSV_URL,
-      gid: "1673594557",
-      source: "Google Sheets (En Vivo)"
+      source: "Base Oficial Validada 2027 (data.csv)"
     };
 
-    fs.writeFile(LOCAL_CSV_PATH, text, "utf-8", (err) => {
-      if (err) console.error("[Backup Error]", err);
-    });
-
-    console.log(`[Google Sheets] Sincronización exitosa: ${validRows} registros leídos.`);
+    console.log(`[Base Oficial] Cargados ${validRows} registros desde data.csv.`);
     return text;
   } catch (err) {
-    console.warn(`[Google Sheets Error]`, err.message);
-    if (!cachedCsvData && fs.existsSync(LOCAL_CSV_PATH)) {
-      console.log(`[Fallback] Leyendo datos locales desde data.csv...`);
-      cachedCsvData = fs.readFileSync(LOCAL_CSV_PATH, "utf-8");
-    }
+    console.warn(`[Error Base Local]`, err.message);
     syncStatus.connected = false;
     syncStatus.error = err.message;
     return cachedCsvData;
@@ -108,13 +80,13 @@ app.get("/api/status", (req, res) => {
   });
 });
 
-// API endpoint: Force sync from Google Sheets
+// API endpoint: Reload local CSV
 app.post("/api/sync", async (req, res) => {
   try {
-    await fetchGoogleSheetsData(true);
+    await loadOfficialCsvData(true);
     res.json({
       success: true,
-      message: "Sincronización con Google Sheets completada exitosamente.",
+      message: "Base oficial recargada exitosamente desde data.csv.",
       ...syncStatus
     });
   } catch (err) {
@@ -129,7 +101,7 @@ app.post("/api/sync", async (req, res) => {
 // API endpoint: Stream or serve the full CSV
 app.get("/api/data", async (req, res) => {
   const force = req.query.force === "true";
-  const csv = await fetchGoogleSheetsData(force);
+  const csv = await loadOfficialCsvData(force);
   if (!csv) {
     return res.status(503).send("Datos no disponibles temporalmente");
   }
@@ -152,6 +124,5 @@ app.get("*", (req, res) => {
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`🚀 Observatorio FONASA Lampa activo en http://0.0.0.0:${PORT}`);
-  console.log(`📊 Enlace oficial Google Sheets: GID=1673594557`);
-  fetchGoogleSheetsData(false);
+  loadOfficialCsvData(false);
 });
