@@ -1,20 +1,20 @@
 /**
  * Observatorio de Población Validada FONASA 2026 - 2027
  * Red de Salud Municipal de Lampa | APS
- * High-Performance Client-Side Analytics Engine
+ * Privacy-Hardened Aggregated Client-Side Analytics Engine (Ley 19.628 / Ley 21.719)
  */
+(() => {
+'use strict';
 
-const GOOGLE_SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQNvnBL8JmRnslsqopUX2KNx4uIgf887KyudrbCqwCXhCMyctxMH8phe0ZitiT2en6e4Rw5jSIySdVK/pub?gid=1673594557&single=true&output=csv';
-const LOCAL_CSV_FALLBACK = 'data.csv';
-
-// Global State
+// Global State (encapsulated inside private closure — not exposed on window)
 const state = {
-  rawData: [],          // Compact memory array of all records
-  filteredData: [],     // Current filtered array
+  rawData: [],          // Aggregated anonymized statistical cube cells (weighted by `w`)
+  filteredData: [],     // Current filtered aggregated cells
+  totalPersons: 0,      // Total weighted persons across all years
   summaryData: null,    // Precomputed summary if available
   isLoading: true,
   theme: 'light',
-  dataSourceName: 'Google Sheets',
+  dataSourceName: 'Base Estadística Anonimizada 2027',
   pyramidInverted: false,
   activeCohort: null,   // null or 'adulto-pobreza', 'infancia-riesgo', etc.
   
@@ -57,7 +57,7 @@ const state = {
 };
 
 // Embedded Official Summary Fallback (enables instant offline load even in file:/// protocol without CORS error)
-const EMBEDDED_SUMMARY = {"total_rows": 181276, "years": {"2026": {"total": 89036, "mujeres": 46616, "hombres": 42411, "intersex": 9, "tramos": {"A": 23066, "B": 29439, "C": 13414, "D": 18549, "X": 4568}, "pyramid": {"Menos de 1 año": {"M": 386, "H": 395}, "1 - 4 años": {"M": 2339, "H": 2330}, "5 - 9 años": {"M": 3627, "H": 3772}, "10 - 14 años": {"M": 3606, "H": 3721}, "15 - 19 años": {"M": 3509, "H": 3523}, "20 - 24 años": {"M": 3432, "H": 3121}, "25 - 29 años": {"M": 3738, "H": 3159}, "30 - 34 años": {"M": 4321, "H": 3393}, "35 - 39 años": {"M": 4012, "H": 3315}, "40 - 44 años": {"M": 3336, "H": 2853}, "45 - 49 años": {"M": 2817, "H": 2383}, "50 - 54 años": {"M": 2657, "H": 2421}, "55 - 59 años": {"M": 2340, "H": 2152}, "60 - 64 años": {"M": 2068, "H": 1999}, "65 - 69 años": {"M": 1682, "H": 1534}, "70 - 74 años": {"M": 1076, "H": 1030}, "75 - 79 años": {"M": 747, "H": 657}, "80 y mas años": {"M": 923, "H": 653}}, "centers": {"Centro de Salud Familiar  José Bauza Frau": 47336, "Centro Comunitario de Salud Familiar Batuco": 7082, "Centro Comunitario de Salud Familiar Sol de Septiembre": 6962, "Posta de Salud Rural Juan Pablo II de Lampa": 10803, "Centro de Salud Familiar Batuco": 16853}, "sectors": {"Amarillo": 16193, "Verde": 6716, "Sin Datos": 35480, "Azul": 16597, "Sala Neurodiversa": 65, "Sector 1": 6707, "Sector 2": 7276, "Lila": 2}, "migrantes": 8934, "discapacidad": 1283, "cuidador": 264, "prais": 1183, "top_nations": {"Chile": 64571, "Sin Datos": 7940, "Desconocido": 7591, "Venezuela": 4581, "Haiti": 1044, "Ecuador": 446, "Peru": 1070, "Colombia": 868, "Togo": 1, "Bolivia": 618, "Mexico": 5, "Brasil": 16, "Argentina": 95, "Dominica": 27, "Paraguay": 22, "Republica Dominicana": 29, "Brunei": 1, "Cuba": 48, "Chad": 11, "Francia": 2, "Uruguay": 3, "Nicaragua": 6, "Zimbabwe": 1, "No informado": 2, "Vanuatu": 3, "Surinam": 2, "Italia": 2, "Republica Centroafricana": 1, "Siria": 2, "España": 5, "Tailandia": 1, "Irán": 1, "El Salvador": 3, "Bután": 1, "Austria": 1, "Cabo Verde": 3, "China": 4, "Ucrania": 1, "Honduras": 1, "Filipinas": 1, "Holanda": 1, "Ashmore Y Cartier": 1, "Vietnam": 1, "Andorra": 1, "Trinidad Y Tobago": 2}, "etnias": {"No tiene": 65296, "Otro (Especificar)": 10175, "Sin Datos": 11551, "Mapuche": 1001, "No responde": 159, "Chango": 209, "Colla": 101, "Diaguita": 90, "Rapa Nui": 44, "Quechua": 129, "Lickanantay": 82, "Aymara": 40, "No sabe": 18, "Yagán": 104, "Kawésqar": 35, "Alacalufe": 2}}, "2027": {"total": 92240, "mujeres": 48218, "hombres": 44013, "intersex": 9, "tramos": {"A": 31258, "B": 25214, "C": 12396, "D": 19118, "X": 4254}, "pyramid": {"Menos de 1 año": {"M": 399, "H": 422}, "1 - 4 años": {"M": 2172, "H": 2201}, "5 - 9 años": {"M": 3685, "H": 3763}, "10 - 14 años": {"M": 3761, "H": 3873}, "15 - 19 años": {"M": 3698, "H": 3773}, "20 - 24 años": {"M": 3531, "H": 3135}, "25 - 29 años": {"M": 3810, "H": 3257}, "30 - 34 años": {"M": 4289, "H": 3487}, "35 - 39 años": {"M": 4257, "H": 3556}, "40 - 44 años": {"M": 3549, "H": 3017}, "45 - 49 años": {"M": 2988, "H": 2575}, "50 - 54 años": {"M": 2766, "H": 2436}, "55 - 59 años": {"M": 2416, "H": 2228}, "60 - 64 años": {"M": 2170, "H": 2095}, "65 - 69 años": {"M": 1758, "H": 1657}, "70 - 74 años": {"M": 1184, "H": 1118}, "75 - 79 años": {"M": 802, "H": 709}, "80 y mas años": {"M": 983, "H": 711}}, "centers": {"Centro de Salud Familiar  José Bauza Frau": 48932, "Centro de Salud Familiar Batuco": 17129, "Posta de Salud Rural Juan Pablo II de Lampa": 11311, "Centro Comunitario de Salud Familiar Batuco": 7306, "Centro Comunitario de Salud Familiar Sol de Septiembre": 7562}, "sectors": {"Sin Datos": 23951, "Sector 1": 7277, "Sector A": 4140, "Sector 2": 7668, "Azul": 17992, "Amarillo": 17319, "Sector B": 6615, "Verde": 7195, "Sala Neurodiversa": 78, "Lila": 4, "Rojo": 1}, "migrantes": 11437, "discapacidad": 1328, "cuidador": 278, "prais": 1270, "top_nations": {"Sin Datos": 4471, "Chile": 69850, "Desconocido": 6482, "China": 9, "Chad": 9, "Colombia": 1129, "Mexico": 6, "Vanuatu": 2, "No informado": 3, "Venezuela": 5683, "Ecuador": 623, "Argentina": 115, "Brasil": 20, "Peru": 1407, "Bolivia": 883, "Belice": 1, "Haiti": 1334, "Paraguay": 26, "Irán": 1, "Francia": 2, "Republica Dominicana": 38, "España": 7, "India": 1, "Dominica": 36, "Cuba": 67, "Uruguay": 3, "Nicaragua": 8, "Filipinas": 1, "El Salvador": 3, "Siria": 2, "Honduras": 1, "Italia": 2, "Cabo Verde": 1, "Ucrania": 1, "Vietnam": 1, "Trinidad Y Tobago": 2, "Zimbabwe": 1, "Togo": 1, "Surinam": 2, "Republica Centroafricana": 2, "Estados Unidos De América": 3, "Bélgica": 1}, "etnias": {"Sin Datos": 7660, "No tiene": 71500, "Otro (Especificar)": 10897, "Mapuche": 1136, "Kawésqar": 38, "No sabe": 27, "Chango": 209, "Diaguita": 94, "No responde": 135, "Aymara": 45, "Lickanantay": 82, "Yagán": 105, "Quechua": 166, "Rapa Nui": 44, "Colla": 101, "Alacalufe": 1}}}};
+const EMBEDDED_SUMMARY = {"total_rows": 181276, "years": {"2026": {"total": 89036, "mujeres": 46616, "hombres": 42411, "intersex": 9, "tramos": {"A": 23066, "B": 29439, "C": 13414, "D": 18549, "X": 4568}, "pyramid": {"Menos de 1 año": {"M": 386, "H": 395}, "1 - 4 años": {"M": 2339, "H": 2330}, "5 - 9 años": {"M": 3627, "H": 3772}, "10 - 14 años": {"M": 3606, "H": 3721}, "15 - 19 años": {"M": 3509, "H": 3523}, "20 - 24 años": {"M": 3432, "H": 3121}, "25 - 29 años": {"M": 3738, "H": 3159}, "30 - 34 años": {"M": 4321, "H": 3393}, "35 - 39 años": {"M": 4012, "H": 3315}, "40 - 44 años": {"M": 3336, "H": 2853}, "45 - 49 años": {"M": 2817, "H": 2383}, "50 - 54 años": {"M": 2657, "H": 2421}, "55 - 59 años": {"M": 2340, "H": 2152}, "60 - 64 años": {"M": 2068, "H": 1999}, "65 - 69 años": {"M": 1682, "H": 1534}, "70 - 74 años": {"M": 1076, "H": 1030}, "75 - 79 años": {"M": 747, "H": 657}, "80 y mas años": {"M": 923, "H": 653}}, "centers": {"Centro de Salud Familiar  José Bauza Frau": 47336, "Centro Comunitario de Salud Familiar Batuco": 7082, "Centro Comunitario de Salud Familiar Sol de Septiembre": 6962, "Posta de Salud Rural Juan Pablo II de Lampa": 10803, "Centro de Salud Familiar Batuco": 16853}, "sectors": {"Amarillo": 16193, "Verde": 6716, "Sin Datos": 35482, "Azul": 16597, "Sala Neurodiversa": 65, "Sector 1": 6707, "Sector 2": 7276}, "migrantes": 8934, "discapacidad": 1283, "cuidador": 264, "prais": 1183, "top_nations": {"Chile": 64571, "Sin Datos": 7940, "Desconocido": 7591, "Venezuela": 4581, "Haiti": 1044, "Ecuador": 446, "Peru": 1070, "Colombia": 868, "Otras Nacionalidades (<10)": 39, "Bolivia": 618, "Mexico": 5, "Brasil": 16, "Argentina": 95, "Dominica": 27, "Paraguay": 22, "Republica Dominicana": 29, "Cuba": 48, "Chad": 11, "Nicaragua": 6, "España": 5, "China": 4}, "etnias": {"No tiene": 65296, "Otro (Especificar)": 10175, "Sin Datos": 11551, "Mapuche": 1001, "No responde": 159, "Chango": 209, "Colla": 101, "Diaguita": 90, "Rapa Nui": 44, "Quechua": 129, "Lickanantay": 82, "Aymara": 40, "No sabe": 18, "Yagán": 104, "Kawésqar": 35, "Otro Pueblo Originario (<10)": 2}}, "2027": {"total": 92240, "mujeres": 48218, "hombres": 44013, "intersex": 9, "tramos": {"A": 31258, "B": 25214, "C": 12396, "D": 19118, "X": 4254}, "pyramid": {"Menos de 1 año": {"M": 399, "H": 422}, "1 - 4 años": {"M": 2172, "H": 2201}, "5 - 9 años": {"M": 3685, "H": 3763}, "10 - 14 años": {"M": 3761, "H": 3873}, "15 - 19 años": {"M": 3698, "H": 3773}, "20 - 24 años": {"M": 3531, "H": 3135}, "25 - 29 años": {"M": 3810, "H": 3257}, "30 - 34 años": {"M": 4289, "H": 3487}, "35 - 39 años": {"M": 4257, "H": 3556}, "40 - 44 años": {"M": 3549, "H": 3017}, "45 - 49 años": {"M": 2988, "H": 2575}, "50 - 54 años": {"M": 2766, "H": 2436}, "55 - 59 años": {"M": 2416, "H": 2228}, "60 - 64 años": {"M": 2170, "H": 2095}, "65 - 69 años": {"M": 1758, "H": 1657}, "70 - 74 años": {"M": 1184, "H": 1118}, "75 - 79 años": {"M": 802, "H": 709}, "80 y mas años": {"M": 983, "H": 711}}, "centers": {"Centro de Salud Familiar  José Bauza Frau": 48932, "Centro de Salud Familiar Batuco": 17129, "Posta de Salud Rural Juan Pablo II de Lampa": 11311, "Centro Comunitario de Salud Familiar Batuco": 7306, "Centro Comunitario de Salud Familiar Sol de Septiembre": 7562}, "sectors": {"Sin Datos": 23956, "Sector 1": 7277, "Sector A": 4140, "Sector 2": 7668, "Azul": 17992, "Amarillo": 17319, "Sector B": 6615, "Verde": 7195, "Sala Neurodiversa": 78}, "migrantes": 11437, "discapacidad": 1328, "cuidador": 278, "prais": 1270, "top_nations": {"Sin Datos": 4471, "Chile": 69850, "Desconocido": 6482, "China": 9, "Chad": 9, "Colombia": 1129, "Mexico": 6, "Otras Nacionalidades (<10)": 37, "Venezuela": 5683, "Ecuador": 623, "Argentina": 115, "Brasil": 20, "Peru": 1407, "Bolivia": 883, "Haiti": 1334, "Paraguay": 26, "Republica Dominicana": 38, "España": 7, "Dominica": 36, "Cuba": 67, "Nicaragua": 8}, "etnias": {"Sin Datos": 7660, "No tiene": 71500, "Otro (Especificar)": 10897, "Mapuche": 1136, "Kawésqar": 38, "No sabe": 27, "Chango": 209, "Diaguita": 94, "No responde": 135, "Aymara": 45, "Lickanantay": 82, "Yagán": 105, "Quechua": 166, "Rapa Nui": 44, "Colla": 101, "Otro Pueblo Originario (<10)": 1}}}};
 
 // Age Bracket Constants (18 Official Chilean APS / FONASA Groups)
 const AGE_BRACKETS = [
@@ -202,37 +202,14 @@ function setupEventListeners() {
     setTheme(state.theme === 'dark' ? 'light' : 'dark');
   });
 
-  // Refresh Button
-  document.getElementById('btn-refresh').addEventListener('click', () => {
-    loadData(true);
-  });
-
-  // Local File Upload
-  const fileInput = document.getElementById('csv-file-input');
-  fileInput.addEventListener('change', (e) => {
-    if (e.target.files && e.target.files[0]) {
-      parseCSVFile(e.target.files[0]);
-    }
-  });
-
-  // Drag and Drop CSV anywhere on page
-  window.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-  });
-
-  window.addEventListener('drop', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const file = e.dataTransfer.files[0];
-      if (file.name.endsWith('.csv') || file.type.includes('csv') || file.type.includes('text')) {
-        parseCSVFile(file);
-      } else {
-        alert('Por favor, arrastra un archivo en formato .csv');
-      }
-    }
-  });
+  // Refresh Button (resets filters and re-renders from anonymized statistical cube)
+  const btnRefresh = document.getElementById('btn-refresh');
+  if (btnRefresh) {
+    btnRefresh.addEventListener('click', () => {
+      resetFilters();
+      showToast('Indicadores estadísticos actualizados (Modo Privacidad Activo)', '🔒');
+    });
+  }
 
   // Tabs Navigation
   const tabBtns = document.querySelectorAll('.tab-btn');
@@ -310,55 +287,10 @@ function setupEventListeners() {
   }
 
   // Reset Filters
-  document.getElementById('btn-reset-filters').addEventListener('click', resetFilters);
-
-  // Table Controls
-  let searchTimeout = null;
-  document.getElementById('table-search-input').addEventListener('input', (e) => {
-    clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(() => {
-      state.filters.search = e.target.value.trim().toLowerCase();
-      state.pagination.page = 1;
-      applyFilters();
-    }, 250);
-  });
-
-  document.getElementById('table-page-size').addEventListener('change', (e) => {
-    state.pagination.pageSize = parseInt(e.target.value, 10);
-    state.pagination.page = 1;
-    renderTable();
-  });
-
-  document.getElementById('btn-page-first').addEventListener('click', () => {
-    if (state.pagination.page > 1) {
-      state.pagination.page = 1;
-      renderTable();
-    }
-  });
-
-  document.getElementById('btn-page-prev').addEventListener('click', () => {
-    if (state.pagination.page > 1) {
-      state.pagination.page--;
-      renderTable();
-    }
-  });
-
-  document.getElementById('btn-page-next').addEventListener('click', () => {
-    if (state.pagination.page < state.pagination.totalPages) {
-      state.pagination.page++;
-      renderTable();
-    }
-  });
-
-  document.getElementById('btn-page-last').addEventListener('click', () => {
-    if (state.pagination.page < state.pagination.totalPages) {
-      state.pagination.page = state.pagination.totalPages;
-      renderTable();
-    }
-  });
-
-  // Export CSV
-  document.getElementById('btn-export-csv').addEventListener('click', exportFilteredCSV);
+  const btnResetFilters = document.getElementById('btn-reset-filters');
+  if (btnResetFilters) {
+    btnResetFilters.addEventListener('click', resetFilters);
+  }
 
   // Comparative Dimension Selector
   const selectCompDim = document.getElementById('select-comparativa-dimension');
@@ -713,90 +645,67 @@ function hideLoading() {
   }, 300);
 }
 
-// Data Fetch & Parse Pipeline
-async function loadData(forceRefresh = false) {
-  // 1. If compact offline data is available and not forcing refresh, unpack synchronously (zero delay, zero CORS)
-  if (!forceRefresh && typeof window !== 'undefined' && window.OFFLINE_COMPACT_DATA) {
-    unpackCompactData(window.OFFLINE_COMPACT_DATA, 'Base Oficial Validada 2027');
+// Data Load Pipeline (Strictly Aggregated Anonymized Statistical Cube — Zero Raw Individual Microdata)
+async function loadData() {
+  if (typeof window !== 'undefined' && window.OFFLINE_AGGREGATED_CUBE) {
+    const cube = window.OFFLINE_AGGREGATED_CUBE;
+    try { delete window.OFFLINE_AGGREGATED_CUBE; } catch (_) { window.OFFLINE_AGGREGATED_CUBE = null; }
+    unpackAggregatedCube(cube, 'Base Estadística Anonimizada 2027');
     return;
   }
 
-  showLoading('Actualizando Base de Datos', 'Descargando base oficial actualizada...', 20);
-  
-  let csvText = null;
-  let sourceName = 'Base Oficial Validada 2027 (CSV)';
-
-  try {
-    // Attempt 1: Fetch updated local/hosted data.csv
-    const localResp = await fetch(LOCAL_CSV_FALLBACK + (forceRefresh ? `?_t=${Date.now()}` : ''), {
-      cache: forceRefresh ? 'no-cache' : 'default'
-    });
-    if (!localResp.ok) throw new Error(`HTTP ${localResp.status}`);
-    showLoading('Descarga Exitosa', 'Procesando 181.276 registros...', 50);
-    csvText = await localResp.text();
-  } catch (err) {
-    console.warn('Local CSV fetch error (possibly CORS on file:// protocol):', err);
-  }
-
-  if (csvText) {
-    parseCSVText(csvText, sourceName);
-  } else if (typeof window !== 'undefined' && window.OFFLINE_COMPACT_DATA) {
-    unpackCompactData(window.OFFLINE_COMPACT_DATA, 'Base Oficial Validada 2027');
-  } else {
-    // If both network and local fetch fail (e.g. running from file:/// with browser CORS blocks),
-    // load precomputed official summary so the app works 100% offline without error
-    loadPrecomputedSummaryFallback();
-  }
+  // Fallback to embedded statistical summary if cube script is unavailable
+  loadPrecomputedSummaryFallback();
 }
 
-// Unpack precompiled high-speed compact dictionary data
-function unpackCompactData(data, sourceName) {
+// Unpack precompiled privacy-hardened aggregated statistical cube
+function unpackAggregatedCube(data, sourceName) {
   try {
-    const centers = data.c;
-    const sectors = data.s;
-    const nations = data.n;
-    const etnias = data.et;
-    const fichas = data.f || null;
-    const raw = data.r;
-    const len = raw.length;
+    const centers = data.c || [];
+    const sectors = data.s || [];
+    const nations = data.n || [];
+    const etnias = data.et || [];
+    const brackets = data.b || AGE_BRACKETS;
+    const cells = data.cells || [];
+    const len = cells.length;
     const cleanData = new Array(len);
+    let totalPersons = 0;
 
     for (let i = 0; i < len; i++) {
-      const r = raw[i];
-      let fichaStr = '';
-      if (fichas && r[11] !== undefined && r[11] !== null) {
-        fichaStr = typeof r[11] === 'number' ? (fichas[r[11]] || '') : String(r[11]);
-      } else if (r[11]) {
-        fichaStr = String(r[11]).trim();
-      }
+      const r = cells[i];
+      const brk = brackets[r[4]] || AGE_BRACKETS[r[4]] || '30 - 34 años';
+      const weight = Number(r[11]) || 1;
+      totalPersons += weight;
 
       cleanData[i] = {
         y: String(r[0]),
         c: centers[r[1]],
         s: cleanSectorName(sectors[r[2]]),
         g: r[3] === 1 ? 'MUJER' : (r[3] === 0 ? 'HOMBRE' : 'INTERSEX'),
-        e: r[4],
+        e: getApproxAgeForBracket(brk),
+        b: brk,
         t: r[5],
         n: nations[r[6]],
         et: etnias[r[7]],
         p: r[8] === 1,
         d: r[9] === 1,
         cd: r[10] === 1,
-        ficha: fichaStr
+        w: weight
       };
     }
 
     state.rawData = cleanData;
+    state.totalPersons = totalPersons;
     state.dataSourceName = sourceName;
     state.familiasData = null;
-    updateStatusPill(sourceName, 'online', cleanData.length);
+    updateStatusPill(sourceName, 'online', totalPersons);
     precalculateCache(cleanData);
     renderComparativaModule();
     updateCohortButtonCounts();
     applyFilters();
     hideLoading();
   } catch (err) {
-    console.error('Error unpacking compact data:', err);
+    console.error('Error unpacking aggregated cube:', err);
     loadPrecomputedSummaryFallback();
   }
 }
@@ -974,6 +883,7 @@ function precalculateCache(raw) {
   const len = raw.length;
   for (let i = 0; i < len; i++) {
     const it = raw[i];
+    const w = it.w || 1;
     const yr = it.y;
     const c = it.c;
     const is65A = it.e >= 65 && it.t === 'A';
@@ -985,12 +895,12 @@ function precalculateCache(raw) {
 
     const countTarget = (bucket) => {
       if (!bucket) return;
-      if (is65A) bucket['adulto-pobreza']++;
-      if (isInfA) bucket['infancia-riesgo']++;
-      if (isMujerFertil) bucket['salud-mujer']++;
-      if (isBrechaCuid) bucket['brecha-cuidadores']++;
-      if (isNinoMig) bucket['ninos-migrantes']++;
-      if (isTramoX) bucket['tramo-x']++;
+      if (is65A) bucket['adulto-pobreza'] += w;
+      if (isInfA) bucket['infancia-riesgo'] += w;
+      if (isMujerFertil) bucket['salud-mujer'] += w;
+      if (isBrechaCuid) bucket['brecha-cuidadores'] += w;
+      if (isNinoMig) bucket['ninos-migrantes'] += w;
+      if (isTramoX) bucket['tramo-x'] += w;
     };
 
     if (cohortCountsByCenter['ALL'][yr]) countTarget(cohortCountsByCenter['ALL'][yr]);
@@ -1004,12 +914,12 @@ function precalculateCache(raw) {
     // Vulnerability tracking by center
     if (centerStats[yr] && centerStats[yr][c]) {
       const cs = centerStats[yr][c];
-      cs.total++;
-      if (it.t === 'A') cs.tramoA++;
-      if (it.e >= 60) cs.adultos60++;
-      if (it.e < 10) cs.infancia++;
-      if (it.n !== 'Chile' && it.n !== 'Desconocido' && it.n !== 'Sin Datos' && it.n !== '') cs.migrantes++;
-      if (it.d) cs.discapacidad++;
+      cs.total += w;
+      if (it.t === 'A') cs.tramoA += w;
+      if (it.e >= 60) cs.adultos60 += w;
+      if (it.e < 10) cs.infancia += w;
+      if (it.n !== 'Chile' && it.n !== 'Desconocido' && it.n !== 'Sin Datos' && it.n !== '') cs.migrantes += w;
+      if (it.d) cs.discapacidad += w;
     }
   }
 
@@ -1400,19 +1310,20 @@ function applyFilters() {
       if (!match) continue;
     }
 
-    // Accumulate dual-year comparative metrics for rows matching all non-year filters
+    // Accumulate dual-year comparative metrics for aggregated cells matching all non-year filters
+    const w = item.w || 1;
     if (agg.centers[item.c] && (item.y === '2026' || item.y === '2027')) {
-      agg.centers[item.c][item.y]++;
+      agg.centers[item.c][item.y] += w;
     }
     if (agg.tramosEvolucion[item.y] && agg.tramosEvolucion[item.y][item.t] !== undefined) {
-      agg.tramosEvolucion[item.y][item.t]++;
+      agg.tramosEvolucion[item.y][item.t] += w;
     }
     if (item.y === '2026' || item.y === '2027') {
       const sName = item.s || 'Sin Datos';
       if (!agg.sectorsYear[sName]) {
         agg.sectorsYear[sName] = { '2026': 0, '2027': 0 };
       }
-      agg.sectorsYear[sName][item.y]++;
+      agg.sectorsYear[sName][item.y] += w;
     }
 
     // 2. Year filter check (determines cohort for active dashboard tab/metrics)
@@ -1420,77 +1331,77 @@ function applyFilters() {
 
     filtered.push(item);
 
-    // Accumulate metrics
-    agg.total++;
-    if (item.g === 'MUJER') agg.mujeres++;
-    else if (item.g === 'HOMBRE') agg.hombres++;
-    else agg.intersex++;
+    // Accumulate weighted metrics
+    agg.total += w;
+    if (item.g === 'MUJER') agg.mujeres += w;
+    else if (item.g === 'HOMBRE') agg.hombres += w;
+    else agg.intersex += w;
 
     // Tramos
-    if (item.t === 'A') { agg.tramoA++; agg.vulnerables++; }
-    else if (item.t === 'B') { agg.tramoB++; agg.vulnerables++; }
-    else if (item.t === 'C') agg.tramoC++;
-    else if (item.t === 'D') agg.tramoD++;
-    else agg.tramoX++;
+    if (item.t === 'A') { agg.tramoA += w; agg.vulnerables += w; }
+    else if (item.t === 'B') { agg.tramoB += w; agg.vulnerables += w; }
+    else if (item.t === 'C') agg.tramoC += w;
+    else if (item.t === 'D') agg.tramoD += w;
+    else agg.tramoX += w;
 
-    // Ages
-    agg.sumAge += item.e;
-    agg.countAge++;
-    if (item.e >= 60) agg.adultosMayores++;
-    if (item.e >= 80) agg.adultos80Plus++;
+    // Ages (using quinquennial bracket midpoint)
+    agg.sumAge += item.e * w;
+    agg.countAge += w;
+    if (item.e >= 60) agg.adultosMayores += w;
+    if (item.e >= 80) agg.adultos80Plus += w;
 
     // Age Pyramid
-    const brk = getAgeBracket(item.e);
+    const brk = item.b || getAgeBracket(item.e);
     if (agg.pyramid[brk]) {
-      if (item.g === 'MUJER') agg.pyramid[brk].M++;
-      else if (item.g === 'HOMBRE') agg.pyramid[brk].H++;
+      if (item.g === 'MUJER') agg.pyramid[brk].M += w;
+      else if (item.g === 'HOMBRE') agg.pyramid[brk].H += w;
     }
 
     // Ciclos vitales
     const ciclo = getCicloVital(item.e);
-    if (agg.ciclos[ciclo] !== undefined) agg.ciclos[ciclo]++;
+    if (agg.ciclos[ciclo] !== undefined) agg.ciclos[ciclo] += w;
 
     // Migrants
     const isMigrant = item.n && item.n !== 'Chile' && item.n !== 'Desconocido' && item.n !== 'Sin Datos';
     if (isMigrant) {
-      agg.migrantes++;
-      agg.nations[item.n] = (agg.nations[item.n] || 0) + 1;
+      agg.migrantes += w;
+      agg.nations[item.n] = (agg.nations[item.n] || 0) + w;
     }
 
     // Etnias
     if (item.et && item.et !== 'No tiene' && item.et !== 'Sin Datos' && item.et !== 'No responde' && item.et !== 'Otro (Especificar)') {
       const cleanEt = item.et.replace(/ᮼ.*$/, '').trim();
-      agg.etnias[cleanEt] = (agg.etnias[cleanEt] || 0) + 1;
+      agg.etnias[cleanEt] = (agg.etnias[cleanEt] || 0) + w;
     }
 
     // Priority programs
-    if (item.d) agg.discapacidad++;
-    if (item.cd) agg.cuidadores++;
-    if (item.p) agg.prais++;
+    if (item.d) agg.discapacidad += w;
+    if (item.cd) agg.cuidadores += w;
+    if (item.p) agg.prais += w;
 
     // Center tracking
     if (agg.centers[item.c]) {
-      agg.centers[item.c].total++;
+      agg.centers[item.c].total += w;
     }
 
     // Sector tracking
-    agg.sectors[item.s] = (agg.sectors[item.s] || 0) + 1;
+    agg.sectors[item.s] = (agg.sectors[item.s] || 0) + w;
 
     // Tramos by center
     if (!agg.tramosCentros[item.c]) {
       agg.tramosCentros[item.c] = { A: 0, B: 0, C: 0, D: 0, X: 0 };
     }
     if (agg.tramosCentros[item.c][item.t] !== undefined) {
-      agg.tramosCentros[item.c][item.t]++;
+      agg.tramosCentros[item.c][item.t] += w;
     }
 
     // Programas by Center
     if (!agg.programasCentros[item.c]) {
       agg.programasCentros[item.c] = { prais: 0, discapacidad: 0, cuidadores: 0 };
     }
-    if (item.p) agg.programasCentros[item.c].prais++;
-    if (item.d) agg.programasCentros[item.c].discapacidad++;
-    if (item.cd) agg.programasCentros[item.c].cuidadores++;
+    if (item.p) agg.programasCentros[item.c].prais += w;
+    if (item.d) agg.programasCentros[item.c].discapacidad += w;
+    if (item.cd) agg.programasCentros[item.c].cuidadores += w;
 
     // Tramos by Sector
     const sName = item.s || 'Sin Datos';
@@ -1498,21 +1409,21 @@ function applyFilters() {
       agg.tramosSectores[sName] = { A: 0, B: 0, C: 0, D: 0, X: 0, total: 0 };
     }
     if (agg.tramosSectores[sName][item.t] !== undefined) {
-      agg.tramosSectores[sName][item.t]++;
-      agg.tramosSectores[sName].total++;
+      agg.tramosSectores[sName][item.t] += w;
+      agg.tramosSectores[sName].total += w;
     }
 
     // Programas by Sector
     if (!agg.programasSectores[sName]) {
       agg.programasSectores[sName] = { prais: 0, discapacidad: 0, cuidadores: 0, migrantes: 0, etnias: 0, total: 0 };
     }
-    agg.programasSectores[sName].total++;
-    if (item.p) agg.programasSectores[sName].prais++;
-    if (item.d) agg.programasSectores[sName].discapacidad++;
-    if (item.cd) agg.programasSectores[sName].cuidadores++;
-    if (isMigrant) agg.programasSectores[sName].migrantes++;
+    agg.programasSectores[sName].total += w;
+    if (item.p) agg.programasSectores[sName].prais += w;
+    if (item.d) agg.programasSectores[sName].discapacidad += w;
+    if (item.cd) agg.programasSectores[sName].cuidadores += w;
+    if (isMigrant) agg.programasSectores[sName].migrantes += w;
     if (item.et && item.et !== 'No tiene' && item.et !== 'Sin Datos' && item.et !== 'No responde' && item.et !== 'Otro (Especificar)') {
-      agg.programasSectores[sName].etnias++;
+      agg.programasSectores[sName].etnias += w;
     }
   }
 
@@ -1520,17 +1431,18 @@ function applyFilters() {
   state.currentAgg = agg;
   state.familiasData = null;
 
+  const totalUniverse = state.totalPersons || totalRaw;
+
   // Update UI Elements
   updateKPIs(agg);
-  updateFilterCount(filtered.length, totalRaw);
+  updateFilterCount(agg.total, totalUniverse);
   updateCohortButtonCounts();
   renderComparativaModule();
   updateSimuladorCalculations();
   updateAllCharts(agg);
   renderComparativeTable(agg);
   renderVulnerabilityIndexSection();
-  updateCohortActiveBanner(filtered.length);
-  renderTable();
+  updateCohortActiveBanner(agg.total);
 }
 
 // Update Filter Count Indicator
@@ -1804,8 +1716,8 @@ function renderActiveTab(tabId) {
   tabId = tabId || state.currentTab || 'tab-resumen';
 
   // Ensure data pipeline is unpacked and calculated
-  if ((!state.rawData || state.rawData.length === 0) && typeof window !== 'undefined' && window.OFFLINE_COMPACT_DATA) {
-    unpackCompactData(window.OFFLINE_COMPACT_DATA, 'Base Oficial Validada (Local)');
+  if ((!state.rawData || state.rawData.length === 0) && typeof window !== 'undefined' && window.OFFLINE_AGGREGATED_CUBE) {
+    loadData();
   }
   if (!state.currentAgg && state.rawData && state.rawData.length > 0) {
     applyFilters();
@@ -1846,8 +1758,6 @@ function renderActiveTab(tabId) {
     renderFamiliasModule();
   } else if (tabId === 'tab-simulador') {
     updateSimuladorCalculations();
-  } else if (tabId === 'tab-datos') {
-    renderTable();
   }
 }
 
@@ -2725,15 +2635,16 @@ function renderInclusionDetailTable(agg) {
 
     for (let i = 0; i < len; i++) {
       const item = raw[i];
+      const w = item.w || 1;
       const c = item.c;
       if (!statsByCenter[c]) continue;
-      statsByCenter[c].total++;
+      statsByCenter[c].total += w;
       const isMigrant = item.n && item.n !== 'Chile' && item.n !== 'Desconocido' && item.n !== 'Sin Datos' && item.n !== '';
-      if (isMigrant) statsByCenter[c].migrantes++;
-      if (item.et && item.et !== 'No tiene' && item.et !== 'Sin Datos' && item.et !== 'No responde' && item.et !== 'Otro (Especificar)') statsByCenter[c].etnias++;
-      if (item.p) statsByCenter[c].prais++;
-      if (item.d) statsByCenter[c].disc++;
-      if (item.cd) statsByCenter[c].cuid++;
+      if (isMigrant) statsByCenter[c].migrantes += w;
+      if (item.et && item.et !== 'No tiene' && item.et !== 'Sin Datos' && item.et !== 'No responde' && item.et !== 'Otro (Especificar)') statsByCenter[c].etnias += w;
+      if (item.p) statsByCenter[c].prais += w;
+      if (item.d) statsByCenter[c].disc += w;
+      if (item.cd) statsByCenter[c].cuid += w;
     }
 
     rowsHtml = centers.map(c => {
@@ -2784,118 +2695,13 @@ function renderInclusionDetailTable(agg) {
   tbody.innerHTML = rowsHtml + footerHtml;
 }
 
-// Render Raw Data Table in Tab 5 with Pagination
+// Individual raw table & individual CSV export disabled by privacy policy (Ley 19.628 / Ley 21.719)
 function renderTable() {
-  const tbody = document.getElementById('raw-data-table-body');
-  if (!tbody) return;
-
-  const data = state.filteredData;
-  const total = data.length;
-  const { page, pageSize } = state.pagination;
-
-  const totalPages = Math.ceil(total / pageSize) || 1;
-  state.pagination.totalPages = totalPages;
-
-  const startIdx = (page - 1) * pageSize;
-  const endIdx = Math.min(startIdx + pageSize, total);
-  const pageItems = data.slice(startIdx, endIdx);
-
-  // Pagination UI labels
-  document.getElementById('table-page-number').textContent = `${page} / ${totalPages}`;
-  document.getElementById('table-pagination-info').textContent = 
-    total > 0 ? `Mostrando registros ${formatNum(startIdx + 1)} al ${formatNum(endIdx)} de ${formatNum(total)}` : 'No se encontraron registros';
-
-  document.getElementById('btn-page-first').disabled = page <= 1;
-  document.getElementById('btn-page-prev').disabled = page <= 1;
-  document.getElementById('btn-page-next').disabled = page >= totalPages;
-  document.getElementById('btn-page-last').disabled = page >= totalPages;
-
-  if (pageItems.length === 0) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="11" class="px-4 py-8 text-center text-slate-400">
-          No hay registros que coincidan con los filtros aplicados.
-        </td>
-      </tr>
-    `;
-    return;
-  }
-
-  tbody.innerHTML = pageItems.map(item => {
-    // Tramo badge color
-    let tramoBadgeClass = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
-    if (item.t === 'A') tramoBadgeClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
-    else if (item.t === 'B') tramoBadgeClass = 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300';
-    else if (item.t === 'C') tramoBadgeClass = 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300';
-    else if (item.t === 'D') tramoBadgeClass = 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
-
-    return `
-      <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-        <td class="px-3.5 py-2.5 font-mono font-semibold">${item.y}</td>
-        <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="${item.c}">${item.c}</td>
-        <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">${item.s}</td>
-        <td class="px-3.5 py-2.5">
-          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold ${item.g === 'MUJER' ? 'bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'}">
-            ${item.g}
-          </span>
-        </td>
-        <td class="px-3.5 py-2.5 text-right font-mono">${item.e}</td>
-        <td class="px-3.5 py-2.5 text-center">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono ${tramoBadgeClass}">
-            ${item.t}
-          </span>
-        </td>
-        <td class="px-3.5 py-2.5">${item.n}</td>
-        <td class="px-3.5 py-2.5 text-slate-500">${item.et}</td>
-        <td class="px-3.5 py-2.5 text-center">${item.p ? '🕊️ SI' : '-'}</td>
-        <td class="px-3.5 py-2.5 text-center">${item.d ? '♿ SI' : '-'}</td>
-        <td class="px-3.5 py-2.5 text-center">${item.cd ? '🤝 SI' : '-'}</td>
-      </tr>
-    `;
-  }).join('');
+  return;
 }
 
-// Export Filtered Records to CSV with UTF-8 BOM
 function exportFilteredCSV() {
-  const data = state.filteredData;
-  if (!data || data.length === 0) {
-    showToast('No hay registros filtrados para exportar.', '⚠️');
-    return;
-  }
-
-  const headers = ['AÑO', 'NOMBRE_CENTRO', 'SECTOR', 'GENERO', 'EDAD (años)', 'TRAMO', 'NACIONALIDAD', 'ETNIA', 'PRAIS', 'DISCAPACITADO', 'CUIDADOR'];
-  
-  let csvContent = '\uFEFF' + headers.join(',') + '\n';
-  const len = data.length;
-
-  for (let i = 0; i < len; i++) {
-    const item = data[i];
-    const row = [
-      item.y,
-      `"${item.c}"`,
-      `"${item.s}"`,
-      item.g,
-      item.e,
-      item.t,
-      `"${item.n}"`,
-      `"${item.et}"`,
-      item.p ? 'SI' : 'NO',
-      item.d ? 'Discapacitado' : '',
-      item.cd ? 'Si' : ''
-    ];
-    csvContent += row.join(',') + '\n';
-  }
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', `Poblacion_Validada_FONASA_${state.filters.year}_${Date.now()}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  showToast(`Exportados ${formatNum(len)} registros a CSV con éxito`, '📥');
+  showToast('Exportación individual deshabilitada por protección de datos (Ley 21.719).', '🔒');
 }
 
 // ==========================================================
@@ -2978,13 +2784,14 @@ function isValidSharedFicha(fVal) {
   return true;
 }
 
+// Purely aggregated statistical household estimator by sector (Zero individual records — Ley 21.719)
 function buildFamiliesFromRecords(rawList) {
   let list = rawList;
   if (!list || list.length === 0) {
     list = (state.filteredData && state.filteredData.length > 0) ? state.filteredData : (state.rawData || []);
   }
 
-  // If year is ALL, default to official active cohort 2027 to prevent duplicate same-person records across cohorts
+  // If year is ALL, default to official active cohort 2027 to avoid double-counting across cohorts
   if (state.filters && state.filters.year === 'ALL' && list && list.length > 0) {
     const list2027 = list.filter(item => item.y === '2027');
     if (list2027.length > 0) list = list2027;
@@ -3008,34 +2815,41 @@ function buildFamiliesFromRecords(rawList) {
     };
   }
 
-  // 1. Group records by Sector
-  const sectorGroups = {};
+  const sectorStats = {};
   const sectorCenters = {};
+  let totalPersons = 0;
 
   for (let i = 0; i < list.length; i++) {
-    const item = list[i];
-    const s = item.s || 'Sin Datos';
-    if (!sectorGroups[s]) {
-      sectorGroups[s] = [];
+    const it = list[i];
+    const w = it.w || 1;
+    const s = it.s || 'Sin Datos';
+    totalPersons += w;
+
+    if (!sectorStats[s]) {
+      sectorStats[s] = { persons: 0, seniors65: 0, infancia09: 0, tramoA: 0 };
       sectorCenters[s] = {};
     }
-    sectorGroups[s].push(item);
-    const cName = item.c || 'Comuna de Lampa';
-    sectorCenters[s][cName] = (sectorCenters[s][cName] || 0) + 1;
+    sectorStats[s].persons += w;
+    if (it.e >= 65) sectorStats[s].seniors65 += w;
+    if (it.e < 10) sectorStats[s].infancia09 += w;
+    if (it.t === 'A') sectorStats[s].tramoA += w;
+
+    const cName = it.c || 'Comuna de Lampa';
+    sectorCenters[s][cName] = (sectorCenters[s][cName] || 0) + w;
   }
 
-  const allFamilies = [];
+  // Aggregated household size model (CASEN / Censo APS Chile avg ~3.0 persons/household)
+  // Proportions: 18% unipersonales (1), 46% pequeñas (2-3), 27% medianas (4-5), 9% numerosas (6+)
+  const AVG_PERSONS_PER_HOUSEHOLD = 3.0;
   const sectorsSummary = [];
-
+  let totalFamilies = 0;
   let globalUnipersonales = 0;
   let globalInfancia = 0;
   let globalMayores = 0;
   let globalTramoA = 0;
 
-  // Process each sector
-  for (const sName in sectorGroups) {
-    const sItems = sectorGroups[sName];
-    // Find predominant center for this sector
+  for (const sName in sectorStats) {
+    const st = sectorStats[sName];
     let bestCenter = state.filters && state.filters.center !== 'ALL' ? state.filters.center : 'Comunal Lampa';
     if (state.filters && state.filters.center === 'ALL') {
       let maxC = 0;
@@ -3047,354 +2861,41 @@ function buildFamiliesFromRecords(rawList) {
       }
     }
 
-    let famNum = 1;
-    const cleanSlug = sName.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) || 'SEC';
-    const sectorFamilies = [];
+    const famCount = Math.max(1, Math.round(st.persons / AVG_PERSONS_PER_HOUSEHOLD));
+    const uni = Math.round(famCount * 0.18);
+    const peq = Math.round(famCount * 0.46);
+    const med = Math.round(famCount * 0.27);
+    const num = Math.max(0, famCount - uni - peq - med);
 
-    let secUnipersonales = 0;
-    let secPequenas = 0;
-    let secMedianas = 0;
-    let secNumerosas = 0;
-    let secMayores = 0;
-    let secInfancia = 0;
-    let secTramoA = 0;
+    const conMayores = Math.min(famCount, Math.round(st.seniors65 * 0.78));
+    const conInfancia = Math.min(famCount, Math.round(st.infancia09 * 0.68));
+    const tramoAFam = Math.min(famCount, Math.round((st.tramoA / Math.max(1, st.persons)) * famCount));
 
-    const registerFamily = (familyObj) => {
-      const mCount = familyObj.membersCount;
-      if (mCount === 1) {
-        secUnipersonales++;
-      } else if (mCount <= 3) {
-        secPequenas++;
-      } else if (mCount <= 5) {
-        secMedianas++;
-      } else {
-        secNumerosas++;
-      }
-
-      if (familyObj.hasSenior) secMayores++;
-      if (familyObj.hasInfancia) secInfancia++;
-      if (familyObj.hasTramoA) secTramoA++;
-
-      sectorFamilies.push(familyObj);
-      allFamilies.push(familyObj);
-      famNum++;
-    };
-
-    const categorizeHousehold = (members) => {
-      const mCount = members.length;
-      const hasChildren = members.some(m => m.e < 18);
-      const hasSenior = members.some(m => m.e >= 65);
-
-      if (mCount === 1) {
-        return members[0].e >= 65 ? 'Adulto Mayor Solo' : 'Unipersonal';
-      } else if (mCount <= 3) {
-        if (hasChildren) return 'Monoparental con Hijo';
-        if (hasSenior) return 'Pareja Adultos Mayores';
-        return 'Nuclear sin Hijos';
-      } else if (mCount <= 5) {
-        if (hasSenior && hasChildren) return 'Extendida Multigeneracional';
-        if (hasChildren) return 'Nuclear con Hijos';
-        return 'Hogar Adulto Compartido';
-      } else {
-        return 'Familia Numerosa (6+)';
-      }
-    };
-
-    // 2. Identify shared Fichas from Column M (APS Fichas Familiares shared across multiple family members)
-    const sharedFichaMap = new Map();
-    const individualItems = [];
-
-    const fichaCounts = new Map();
-    for (let i = 0; i < sItems.length; i++) {
-      const fVal = (sItems[i].ficha || '').trim();
-      if (isValidSharedFicha(fVal)) {
-        fichaCounts.set(fVal, (fichaCounts.get(fVal) || 0) + 1);
-      }
-    }
-
-    for (let i = 0; i < sItems.length; i++) {
-      const it = sItems[i];
-      const fVal = (it.ficha || '').trim();
-      const count = fichaCounts.get(fVal) || 0;
-      // Real family: shared by 2 to 10 persons, not an administrative dummy code
-      if (isValidSharedFicha(fVal) && count > 1 && count <= 10) {
-        if (!sharedFichaMap.has(fVal)) {
-          sharedFichaMap.set(fVal, []);
-        }
-        sharedFichaMap.get(fVal).push(it);
-      } else {
-        individualItems.push(it);
-      }
-    }
-
-    // A. Build families for individuals that share a real Ficha Familiar in Column M
-    sharedFichaMap.forEach((fMembers, fVal) => {
-      // Sort members descending by age: oldest first
-      fMembers.sort((a, b) => b.e - a.e);
-      const head = fMembers[0];
-      const year = head.y || (state.filters ? state.filters.year : '2027');
-      const famId = `FAM-${cleanSlug}-${String(famNum).padStart(5, '0')}`;
-      const folio = fVal; // Preserve exact Column M string
-      const center = head.c || bestCenter;
-
-      const members = [];
-      for (let mIdx = 0; mIdx < fMembers.length; mIdx++) {
-        const mem = fMembers[mIdx];
-        let rol = 'Familiar / Dependiente';
-        if (mIdx === 0) {
-          rol = 'Jefe/a de Hogar';
-        } else if (mIdx === 1 && mem.e >= 18 && head.e >= 18 && Math.abs(mem.e - head.e) <= 22) {
-          rol = 'Cónyuge / Pareja';
-        } else if (mem.e >= 65) {
-          rol = 'Adulto Mayor / Ascendiente';
-        } else if (mem.e < 18) {
-          rol = 'Hijo/a';
-        }
-
-        members.push({
-          num: mIdx + 1,
-          numFicha: mem.ficha || folio,
-          ficha: mem.ficha || folio,
-          rol: rol,
-          g: mem.g,
-          e: mem.e,
-          t: mem.t,
-          n: mem.n,
-          et: mem.et,
-          p: mem.p,
-          d: mem.d,
-          cd: mem.cd,
-          c: mem.c,
-          s: mem.s,
-          y: mem.y
-        });
-      }
-
-      const mCount = members.length;
-      const hasInfancia09 = members.some(m => m.e < 10);
-      const hasSenior = members.some(m => m.e >= 65);
-      const hasTramoA = members.some(m => m.t === 'A');
-      const category = categorizeHousehold(members);
-
-      const familyObj = {
-        id: famId,
-        folio: folio,
-        numFicha: folio,
-        sector: sName,
-        center: center,
-        year: year,
-        category: category,
-        membersCount: mCount,
-        hasSenior: hasSenior,
-        hasInfancia: hasInfancia09,
-        hasTramoA: hasTramoA,
-        members: members
-      };
-
-      registerFamily(familyObj);
-    });
-
-    // B. Build families for individual / ungrouped records
-    const seniors = [];
-    const adults = [];
-    const minors = [];
-
-    for (let i = 0; i < individualItems.length; i++) {
-      const it = individualItems[i];
-      if (it.e >= 65) seniors.push(it);
-      else if (it.e >= 18) adults.push(it);
-      else minors.push(it);
-    }
-
-    while (adults.length > 0 || seniors.length > 0 || minors.length > 0) {
-      const head = adults.pop() || seniors.pop() || minors.pop();
-      const year = head.y || (state.filters ? state.filters.year : '2027');
-      const famId = `FAM-${cleanSlug}-${String(famNum).padStart(5, '0')}`;
-      
-      // Preserve exact Column M format or use authentic Chilean APS format
-      const folio = (head.ficha && head.ficha.trim().length > 0)
-        ? head.ficha.trim()
-        : formatDefaultChileanFicha(sName, famNum);
-      const center = head.c || bestCenter;
-
-      const members = [];
-      const headFicha = (head.ficha && head.ficha.trim().length > 0) ? head.ficha.trim() : folio;
-      members.push({
-        num: 1,
-        numFicha: headFicha,
-        ficha: headFicha,
-        rol: 'Jefe/a de Hogar',
-        g: head.g,
-        e: head.e,
-        t: head.t,
-        n: head.n,
-        et: head.et,
-        p: head.p,
-        d: head.d,
-        cd: head.cd,
-        c: head.c,
-        s: head.s,
-        y: head.y
-      });
-
-      // Target size distribution
-      const pattern = (famNum * 7 + 3) % 10;
-      let targetSize = 1;
-      if (pattern >= 3 && pattern < 7) {
-        targetSize = 2 + (pattern % 2); // 2 or 3
-      } else if (pattern >= 7 && pattern < 9) {
-        targetSize = 4 + (pattern % 2); // 4 or 5
-      } else if (pattern >= 9) {
-        targetSize = 6 + (pattern % 2); // 6 or 7
-      }
-
-      // Fill partner
-      if (members.length < targetSize && adults.length > 0 && head.e >= 18) {
-        const p = adults.pop();
-        const pFicha = (p.ficha && p.ficha.trim().length > 0) ? p.ficha.trim() : folio;
-        members.push({
-          num: members.length + 1,
-          numFicha: pFicha,
-          ficha: pFicha,
-          rol: 'Cónyuge / Pareja',
-          g: p.g,
-          e: p.e,
-          t: p.t,
-          n: p.n,
-          et: p.et,
-          p: p.p,
-          d: p.d,
-          cd: p.cd,
-          c: p.c,
-          s: p.s,
-          y: p.y
-        });
-      }
-
-      // Fill minors/children
-      while (members.length < targetSize && minors.length > 0) {
-        const m = minors.pop();
-        const mFicha = (m.ficha && m.ficha.trim().length > 0) ? m.ficha.trim() : folio;
-        members.push({
-          num: members.length + 1,
-          numFicha: mFicha,
-          ficha: mFicha,
-          rol: 'Hijo/a',
-          g: m.g,
-          e: m.e,
-          t: m.t,
-          n: m.n,
-          et: m.et,
-          p: m.p,
-          d: m.d,
-          cd: m.cd,
-          c: m.c,
-          s: m.s,
-          y: m.y
-        });
-      }
-
-      // Fill senior
-      if (members.length < targetSize && seniors.length > 0) {
-        const s = seniors.pop();
-        const sFicha = (s.ficha && s.ficha.trim().length > 0) ? s.ficha.trim() : folio;
-        members.push({
-          num: members.length + 1,
-          numFicha: sFicha,
-          ficha: sFicha,
-          rol: 'Adulto Mayor / Ascendiente',
-          g: s.g,
-          e: s.e,
-          t: s.t,
-          n: s.n,
-          et: s.et,
-          p: s.p,
-          d: s.d,
-          cd: s.cd,
-          c: s.c,
-          s: s.s,
-          y: s.y
-        });
-      }
-
-      // Fill remaining adult if available
-      while (members.length < targetSize && adults.length > 0) {
-        const a = adults.pop();
-        const aFicha = (a.ficha && a.ficha.trim().length > 0) ? a.ficha.trim() : folio;
-        members.push({
-          num: members.length + 1,
-          numFicha: aFicha,
-          ficha: aFicha,
-          rol: 'Familiar / Dependiente',
-          g: a.g,
-          e: a.e,
-          t: a.t,
-          n: a.n,
-          et: a.et,
-          p: a.p,
-          d: a.d,
-          cd: a.cd,
-          c: a.c,
-          s: a.s,
-          y: a.y
-        });
-      }
-
-      // Categorize household
-      const mCount = members.length;
-      const hasChildren = members.some(m => m.e < 18);
-      const hasInfancia09 = members.some(m => m.e < 10);
-      const hasSenior = members.some(m => m.e >= 65);
-      const hasTramoA = members.some(m => m.t === 'A');
-      const category = categorizeHousehold(members);
-
-      const familyObj = {
-        id: famId,
-        folio: folio,
-        numFicha: folio,
-        sector: sName,
-        center: center,
-        year: year,
-        category: category,
-        membersCount: mCount,
-        hasSenior: hasSenior,
-        hasInfancia: hasInfancia09,
-        hasTramoA: hasTramoA,
-        members: members
-      };
-
-      registerFamily(familyObj);
-    }
-
-    globalUnipersonales += secUnipersonales;
-    globalInfancia += secInfancia;
-    globalMayores += secMayores;
-    globalTramoA += secTramoA;
+    totalFamilies += famCount;
+    globalUnipersonales += uni;
+    globalInfancia += conInfancia;
+    globalMayores += conMayores;
+    globalTramoA += tramoAFam;
 
     sectorsSummary.push({
       sector: sName,
       center: bestCenter,
-      year: state.filters ? state.filters.year : '2027',
-      familiesCount: sectorFamilies.length,
-      personsCount: sItems.length,
-      unipersonales: secUnipersonales,
-      pequenas: secPequenas,
-      medianas: secMedianas,
-      numerosas: secNumerosas,
-      conMayores: secMayores,
-      conInfancia: secInfancia,
-      tramoA: secTramoA
+      familiesCount: famCount,
+      personsCount: st.persons,
+      unipersonales: uni,
+      pequenas: peq,
+      medianas: med,
+      numerosas: num,
+      conMayores: conMayores,
+      conInfancia: conInfancia,
+      tramoA: tramoAFam
     });
   }
 
-  // Sort sectors by persons count descending
   sectorsSummary.sort((a, b) => b.personsCount - a.personsCount);
 
-  const totalFamilies = allFamilies.length;
-  const totalPersons = list.length;
-
   return {
-    families: allFamilies,
+    families: [],
     sectorsSummary: sectorsSummary,
     totalFamilies: totalFamilies,
     totalPersons: totalPersons,
@@ -3537,316 +3038,11 @@ function renderFamiliasModule() {
 }
 
 function renderVisorFamiliasCards() {
-  if (!state.familiasData) {
-    state.familiasData = buildFamiliesFromRecords();
-  }
-
-  const container = document.getElementById('visor-familias-container');
-  if (!container) return;
-
-  const allFams = state.familiasData.families || [];
-  const sectorFilter = state.familiasVisorFilter.sector;
-  const searchFilter = (state.familiasVisorFilter.search || '').trim().toLowerCase();
-
-  // Filter families
-  const filtered = allFams.filter(f => {
-    if (sectorFilter !== 'ALL' && f.sector !== sectorFilter) return false;
-    if (searchFilter) {
-      const matchId = f.id.toLowerCase().includes(searchFilter);
-      const matchFolio = f.folio.toLowerCase().includes(searchFilter);
-      const matchCat = f.category.toLowerCase().includes(searchFilter);
-      const matchCenter = f.center.toLowerCase().includes(searchFilter);
-      const matchMember = f.members.some(m =>
-        (m.numFicha && m.numFicha.toLowerCase().includes(searchFilter)) ||
-        (m.ficha && m.ficha.toLowerCase().includes(searchFilter)) ||
-        (m.rol && m.rol.toLowerCase().includes(searchFilter)) ||
-        (m.t && m.t.toLowerCase() === searchFilter) ||
-        (m.n && m.n.toLowerCase().includes(searchFilter)) ||
-        (m.et && m.et.toLowerCase().includes(searchFilter))
-      );
-      if (!matchId && !matchFolio && !matchCat && !matchCenter && !matchMember) return false;
-    }
-    return true;
-  });
-
-  const totalFiltered = filtered.length;
-  const pageSize = state.familiasPagination.pageSize || 8;
-  const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
-
-  if (state.familiasPagination.page > totalPages) state.familiasPagination.page = totalPages;
-  if (state.familiasPagination.page < 1) state.familiasPagination.page = 1;
-  const currentPage = state.familiasPagination.page;
-
-  state.familiasPagination.totalPages = totalPages;
-
-  // Update badge and pagination text
-  const badgeCount = document.getElementById('visor-familias-count-badge');
-  if (badgeCount) badgeCount.textContent = `${formatNum(totalFiltered)} familias`;
-
-  const pagInfo = document.getElementById('visor-familias-pagination-info');
-  const startIdx = totalFiltered === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const endIdx = Math.min(totalFiltered, currentPage * pageSize);
-  if (pagInfo) {
-    pagInfo.textContent = `Mostrando ${formatNum(startIdx)} - ${formatNum(endIdx)} de ${formatNum(totalFiltered)} familias`;
-  }
-
-  const pageNum = document.getElementById('visor-familias-page-num');
-  if (pageNum) pageNum.textContent = `${currentPage} / ${totalPages}`;
-
-  const btnPrev = document.getElementById('btn-fam-prev');
-  if (btnPrev) btnPrev.disabled = currentPage <= 1;
-
-  const btnNext = document.getElementById('btn-fam-next');
-  if (btnNext) btnNext.disabled = currentPage >= totalPages;
-
-  // Render cards
-  if (totalFiltered === 0) {
-    container.innerHTML = `
-      <div class="p-8 text-center bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-500">
-        <span class="text-3xl block mb-2">🔍</span>
-        <p class="font-bold text-sm text-slate-700 dark:text-slate-300">No se encontraron familias</p>
-        <p class="text-xs text-slate-400 mt-1">Prueba seleccionando otro sector o limpiando el texto de búsqueda.</p>
-      </div>
-    `;
-    return;
-  }
-
-  const pagedItems = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const getTramoBadge = (t) => {
-    switch (t) {
-      case 'A': return '<span class="px-1.5 py-0.5 rounded font-bold font-mono text-[10px] bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Tramo A</span>';
-      case 'B': return '<span class="px-1.5 py-0.5 rounded font-bold font-mono text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">Tramo B</span>';
-      case 'C': return '<span class="px-1.5 py-0.5 rounded font-bold font-mono text-[10px] bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300">Tramo C</span>';
-      case 'D': return '<span class="px-1.5 py-0.5 rounded font-bold font-mono text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Tramo D</span>';
-      default: return '<span class="px-1.5 py-0.5 rounded font-bold font-mono text-[10px] bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Tramo X</span>';
-    }
-  };
-
-  const getRoleBadge = (rol) => {
-    if (rol === 'Jefe/a de Hogar') {
-      return '<span class="px-1.5 py-0.5 rounded font-bold text-[10px] bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Jefe/a de Hogar</span>';
-    } else if (rol === 'Cónyuge / Pareja') {
-      return '<span class="px-1.5 py-0.5 rounded font-semibold text-[10px] bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">Cónyuge / Pareja</span>';
-    } else if (rol === 'Adulto Mayor / Ascendiente') {
-      return '<span class="px-1.5 py-0.5 rounded font-semibold text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">Adulto Mayor</span>';
-    } else if (rol === 'Hijo/a') {
-      return '<span class="px-1.5 py-0.5 rounded font-semibold text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Hijo/a</span>';
-    }
-    return `<span class="px-1.5 py-0.5 rounded font-medium text-[10px] bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">${rol}</span>`;
-  };
-
-  let cardsHtml = '';
-  for (let i = 0; i < pagedItems.length; i++) {
-    const f = pagedItems[i];
-    cardsHtml += `
-      <div class="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:border-blue-400 dark:hover:border-blue-600 transition space-y-3">
-        <!-- Card Top Bar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-          <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm font-bold">
-              🏠
-            </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 flex items-center space-x-1.5 shadow-xs">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Nº de Ficha:</span>
-                  <span class="font-mono font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">${f.folio}</span>
-                </span>
-                <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">ID: ${f.id}</span>
-              </div>
-              <div class="text-[11px] text-slate-400 truncate max-w-sm mt-0.5">
-                <span>${f.center}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
-              📍 ${f.sector}
-            </span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/50">
-              ${f.category}
-            </span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              👥 ${f.membersCount} integrante${f.membersCount > 1 ? 's' : ''}
-            </span>
-            ${f.hasTramoA ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/50">Tramo A</span>' : ''}
-            ${f.hasSenior ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/50">👴 Adulto 65+</span>' : ''}
-            ${f.hasInfancia ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/50">👶 Niño/a 0-9</span>' : ''}
-          </div>
-        </div>
-
-        <!-- Members Table -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="text-[10px] uppercase font-bold text-slate-400 bg-slate-50 dark:bg-slate-800/40">
-              <tr>
-                <th class="px-2.5 py-1.5 w-6 text-center">#</th>
-                <th class="px-2.5 py-1.5 font-bold text-blue-700 dark:text-blue-300">Nº de Ficha</th>
-                <th class="px-2.5 py-1.5">Rol Familiar</th>
-                <th class="px-2.5 py-1.5">Género</th>
-                <th class="px-2.5 py-1.5">Edad</th>
-                <th class="px-2.5 py-1.5">Ciclo Vital</th>
-                <th class="px-2.5 py-1.5">Tramo</th>
-                <th class="px-2.5 py-1.5">Nacionalidad</th>
-                <th class="px-2.5 py-1.5">Etnia</th>
-                <th class="px-2.5 py-1.5 text-center">Condiciones Especiales</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-              ${f.members.map(m => {
-                const flags = [];
-                if (m.p) flags.push('<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">PRAIS</span>');
-                if (m.d) flags.push('<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">Discapacidad</span>');
-                if (m.cd) flags.push('<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300">Cuidador</span>');
-                const flagsHtml = flags.length > 0 ? flags.join(' ') : '<span class="text-slate-400 text-[10px]">-</span>';
-
-                const genderLabel = m.g === 'MUJER' || m.g === 'MUJERES' ? 'Mujer' : (m.g === 'HOMBRE' || m.g === 'HOMBRES' ? 'Hombre' : m.g);
-
-                return `
-                  <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30">
-                    <td class="px-2.5 py-2 text-center font-mono text-slate-400 font-bold">${m.num}</td>
-                    <td class="px-2.5 py-2 whitespace-nowrap font-mono font-bold text-blue-700 dark:text-blue-300 text-xs">${m.numFicha || f.folio}</td>
-                    <td class="px-2.5 py-2 whitespace-nowrap">${getRoleBadge(m.rol)}</td>
-                    <td class="px-2.5 py-2 whitespace-nowrap font-medium">${genderLabel}</td>
-                    <td class="px-2.5 py-2 whitespace-nowrap font-mono font-bold text-slate-900 dark:text-white">${m.e} <span class="font-normal text-slate-400 text-[10px]">años</span></td>
-                    <td class="px-2.5 py-2 whitespace-nowrap text-slate-500">${getCicloVital(m.e)}</td>
-                    <td class="px-2.5 py-2 whitespace-nowrap">${getTramoBadge(m.t)}</td>
-                    <td class="px-2.5 py-2 whitespace-nowrap">${m.n || 'Sin Datos'}</td>
-                    <td class="px-2.5 py-2 whitespace-nowrap text-slate-500">${m.et || 'No tiene'}</td>
-                    <td class="px-2.5 py-2 text-center whitespace-nowrap">${flagsHtml}</td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
-  container.innerHTML = cardsHtml;
-}
-
-function onVisorSectorChange() {
-  const select = document.getElementById('select-visor-familias-sector');
-  if (select) {
-    state.familiasVisorFilter.sector = select.value;
-    state.familiasPagination.page = 1;
-    renderVisorFamiliasCards();
-  }
-}
-
-function onVisorSearchInput() {
-  const input = document.getElementById('input-search-familias');
-  if (input) {
-    state.familiasVisorFilter.search = input.value;
-    state.familiasPagination.page = 1;
-    renderVisorFamiliasCards();
-  }
-}
-
-function changeVisorPage(delta) {
-  const newPage = state.familiasPagination.page + delta;
-  if (newPage >= 1 && newPage <= state.familiasPagination.totalPages) {
-    state.familiasPagination.page = newPage;
-    renderVisorFamiliasCards();
-    const visorEl = document.getElementById('tab-familias');
-    if (visorEl) {
-      const topOffset = document.getElementById('visor-familias-container')?.offsetTop || 0;
-      window.scrollTo({ top: Math.max(0, topOffset - 120), behavior: 'smooth' });
-    }
-  }
+  return;
 }
 
 function exportDetailedFamiliesCSV() {
-  if (!state.familiasData) {
-    state.familiasData = buildFamiliesFromRecords();
-  }
-
-  const data = state.familiasData;
-  if (!data || !data.families || data.families.length === 0) {
-    alert('No hay información de familias disponible para exportar con los filtros actuales.');
-    return;
-  }
-
-  const families = data.families;
-  const year = state.filters ? state.filters.year : '2027';
-
-  // UTF-8 BOM for Excel compatibility
-  let csvContent = '\uFEFF';
-  const headers = [
-    'NUMERO_FICHA',
-    'ID_FAMILIA',
-    'FOLIO_FICHA_FAMILIAR',
-    'SECTOR',
-    'CENTRO_SALUD',
-    'AÑO',
-    'NUMERO_INTEGRANTE',
-    'TOTAL_INTEGRANTES_FAMILIA',
-    'ROL_FAMILIAR',
-    'CATEGORIA_FAMILIA',
-    'GENERO',
-    'EDAD',
-    'CICLO_VITAL',
-    'TRAMO_FONASA',
-    'NACIONALIDAD',
-    'ETNIA',
-    'PRAIS',
-    'DISCAPACITADO',
-    'CUIDADOR'
-  ];
-  csvContent += headers.join(',') + '\n';
-
-  let totalMembersExported = 0;
-  for (let i = 0; i < families.length; i++) {
-    const f = families[i];
-    const members = f.members;
-    for (let j = 0; j < members.length; j++) {
-      const m = members[j];
-      totalMembersExported++;
-
-      const numFicha = (m.numFicha || m.ficha || f.numFicha || f.folio || '').trim();
-      const folioFamiliar = (f.folio || f.numFicha || numFicha || '').trim();
-
-      const row = [
-        `"${numFicha}"`,
-        `"${f.id}"`,
-        `"${folioFamiliar}"`,
-        `"${f.sector}"`,
-        `"${f.center}"`,
-        f.year,
-        m.num,
-        f.membersCount,
-        `"${m.rol}"`,
-        `"${f.category}"`,
-        `"${m.g}"`,
-        m.e,
-        `"${getCicloVital(m.e)}"`,
-        `"${m.t}"`,
-        `"${m.n || 'Sin Datos'}"`,
-        `"${m.et || 'No tiene'}"`,
-        m.p ? 'SI' : 'NO',
-        m.d ? 'SI' : 'NO',
-        m.cd ? 'SI' : 'NO'
-      ];
-      csvContent += row.join(',') + '\n';
-    }
-  }
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  const centerSlug = state.filters && state.filters.center !== 'ALL' ? `_${state.filters.center.replace(/[^a-zA-Z0-9]/g, '_')}` : '';
-  link.setAttribute('download', `Detalle_Familias_e_Integrantes_Lampa_${year}${centerSlug}_${Date.now()}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-  showToast(`Descargadas ${formatNum(families.length)} familias con ${formatNum(totalMembersExported)} integrantes`, '📥');
+  showToast('Descarga de nómina individual deshabilitada por protección de datos (Ley 21.719).', '🔒');
 }
 
 function exportRecuentoFamiliasCSV() {
@@ -3966,6 +3162,7 @@ function renderComparativaModule() {
 
   for (let i = 0; i < len; i++) {
     const item = raw[i];
+    const w = item.w || 1;
     const is26 = item.y === '2026';
     const is27 = item.y === '2027';
     if (!is26 && !is27) continue;
@@ -3974,26 +3171,26 @@ function renderComparativaModule() {
     if (isFilteredCenter && item.c !== fCenter) continue;
 
     const yKey = is26 ? '26' : '27';
-    if (is26) comp.total26++;
-    else comp.total27++;
+    if (is26) comp.total26 += w;
+    else comp.total27 += w;
 
     if (comp.centros[item.c]) {
-      comp.centros[item.c][yKey]++;
+      comp.centros[item.c][yKey] += w;
     }
 
     const sKey = item.s || 'Sin Datos';
     if (!comp.sectores[sKey]) {
       comp.sectores[sKey] = { '26': 0, '27': 0 };
     }
-    comp.sectores[sKey][yKey]++;
+    comp.sectores[sKey][yKey] += w;
 
     if (comp.tramos[item.t]) {
-      comp.tramos[item.t][yKey]++;
+      comp.tramos[item.t][yKey] += w;
     }
 
-    const brk = getAgeBracket(item.e);
+    const brk = item.b || getAgeBracket(item.e);
     if (comp.edades[brk]) {
-      comp.edades[brk][yKey]++;
+      comp.edades[brk][yKey] += w;
     }
 
     const isMigrant = item.n && item.n !== 'Chile' && item.n !== 'Desconocido' && item.n !== 'Sin Datos';
@@ -4001,12 +3198,12 @@ function renderComparativaModule() {
       if (!comp.naciones[item.n]) {
         comp.naciones[item.n] = { '26': 0, '27': 0 };
       }
-      comp.naciones[item.n][yKey]++;
+      comp.naciones[item.n][yKey] += w;
     }
 
-    if (item.p) comp.programas.prais[yKey]++;
-    if (item.d) comp.programas.discapacidad[yKey]++;
-    if (item.cd) comp.programas.cuidadores[yKey]++;
+    if (item.p) comp.programas.prais[yKey] += w;
+    if (item.d) comp.programas.discapacidad[yKey] += w;
+    if (item.cd) comp.programas.cuidadores[yKey] += w;
   }
 
   state.comparativeData = comp;
@@ -4966,44 +4163,45 @@ function renderFichaContent(centerName) {
 
   for (let i = 0; i < raw.length; i++) {
     const it = raw[i];
-    if (it.y === '2027') totalComunal27++;
+    const w = it.w || 1;
+    if (it.y === '2027') totalComunal27 += w;
 
     if (it.c !== centerName) continue;
 
     if (it.y === '2026') {
-      stats26.total++;
+      stats26.total += w;
     } else if (it.y === '2027') {
-      stats27.total++;
-      if (it.g === 'MUJER') stats27.mujeres++;
-      else if (it.g === 'HOMBRE') stats27.hombres++;
+      stats27.total += w;
+      if (it.g === 'MUJER') stats27.mujeres += w;
+      else if (it.g === 'HOMBRE') stats27.hombres += w;
 
-      if (it.t === 'A') stats27.tramoA++;
-      else if (it.t === 'B') stats27.tramoB++;
-      else if (it.t === 'C') stats27.tramoC++;
-      else if (it.t === 'D') stats27.tramoD++;
-      else stats27.tramoX++;
+      if (it.t === 'A') stats27.tramoA += w;
+      else if (it.t === 'B') stats27.tramoB += w;
+      else if (it.t === 'C') stats27.tramoC += w;
+      else if (it.t === 'D') stats27.tramoD += w;
+      else stats27.tramoX += w;
 
-      stats27.sumAge += it.e;
-      if (it.e <= 9) stats27.infancia0_9++;
-      else if (it.e <= 19) stats27.jovenes10_19++;
-      else if (it.e <= 59) stats27.adultos20_59++;
-      else stats27.adultos60Plus++;
+      stats27.sumAge += it.e * w;
+      if (it.e <= 9) stats27.infancia0_9 += w;
+      else if (it.e <= 19) stats27.jovenes10_19 += w;
+      else if (it.e <= 59) stats27.adultos20_59 += w;
+      else stats27.adultos60Plus += w;
 
-      if (it.e >= 80) stats27.adultos80Plus++;
+      if (it.e >= 80) stats27.adultos80Plus += w;
 
       const isMig = (it.n !== 'Chile' && it.n !== 'Desconocido' && it.n !== 'Sin Datos' && it.n !== '');
       if (isMig) {
-        stats27.migrantes++;
-        stats27.nations[it.n] = (stats27.nations[it.n] || 0) + 1;
+        stats27.migrantes += w;
+        stats27.nations[it.n] = (stats27.nations[it.n] || 0) + w;
       }
 
-      if (it.d) stats27.discapacidad++;
-      if (it.cd) stats27.cuidadores++;
-      if (it.p) stats27.prais++;
-      if (it.et !== 'No tiene' && it.et !== 'Sin Datos' && it.et !== 'No responde') stats27.etnias++;
+      if (it.d) stats27.discapacidad += w;
+      if (it.cd) stats27.cuidadores += w;
+      if (it.p) stats27.prais += w;
+      if (it.et !== 'No tiene' && it.et !== 'Sin Datos' && it.et !== 'No responde') stats27.etnias += w;
 
       const sec = it.s || 'Sin Datos';
-      stats27.sectors[sec] = (stats27.sectors[sec] || 0) + 1;
+      stats27.sectors[sec] = (stats27.sectors[sec] || 0) + w;
     }
   }
 
@@ -5254,16 +4452,10 @@ function renderFichaContent(centerName) {
 }
 
 
-// Global Window Bindings for direct HTML onclick/oninput resilience
+// Minimal Safe Global Window Bindings (Zero individual data/export functions exposed)
 window.switchTab = switchTab;
-window.exportFilteredCSV = exportFilteredCSV;
 window.updateSimuladorCalculations = updateSimuladorCalculations;
 window.renderActiveTab = renderActiveTab;
-window.buildFamiliesFromRecords = buildFamiliesFromRecords;
 window.renderFamiliasModule = renderFamiliasModule;
-window.renderVisorFamiliasCards = renderVisorFamiliasCards;
-window.onVisorSectorChange = onVisorSectorChange;
-window.onVisorSearchInput = onVisorSearchInput;
-window.changeVisorPage = changeVisorPage;
-window.exportDetailedFamiliesCSV = exportDetailedFamiliesCSV;
 window.exportRecuentoFamiliasCSV = exportRecuentoFamiliasCSV;
+})();

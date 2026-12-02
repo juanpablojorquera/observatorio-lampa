@@ -17,3 +17,7 @@ __pycache__/
 
 # Logs
 *.log
+
+# Protección de Datos (Ley 21.719): bloquear subida de archivos CSV con microdatos individuales
+*.csv
+public/data.json

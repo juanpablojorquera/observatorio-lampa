@@ -45,11 +45,11 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <!-- Preloaded Official Compact Dataset (Synchronous in-memory load) -->
-  <script src="data.js?v=20261202_1030"></script>
+  <!-- Preloaded Official Anonymized Aggregated Statistical Cube (Zero individual rows) -->
+  <script src="data.js?v=20261202_1225"></script>
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261202_1030">
+  <link rel="stylesheet" href="styles.css?v=20261202_1225">
 </head>
 <body class="h-full bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
@@ -113,25 +113,23 @@
               <span id="status-pulse" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span id="status-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
-            <span id="status-text" class="text-slate-700 dark:text-slate-300">Base Oficial Validada 2027</span>
+            <span id="status-text" class="text-slate-700 dark:text-slate-300">Base Estadística Anonimizada 2027</span>
             <span id="status-count" class="text-slate-400 font-mono text-[11px]">(181.276 reg)</span>
           </div>
 
-          <!-- Refresh Data Button -->
-          <button id="btn-refresh" title="Recargar datos desde el enlace oficial" class="p-2 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition">
+          <!-- Privacy Shield Pill -->
+          <div title="Portal 100% agregado y anonimizado: sin RUT, sin nombres, sin edades exactas ni descarga de registros individuales (Ley 19.628 / Ley 21.719)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
+            <span>🔒</span>
+            <span class="hidden md:inline">Protección de Datos • Ley 21.719</span>
+            <span class="md:hidden">Anonimizado</span>
+          </div>
+
+          <!-- Refresh / Reset View Button -->
+          <button id="btn-refresh" title="Restablecer filtros y refrescar vista estadística" class="p-2 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
           </button>
-
-          <!-- Load Local CSV Button -->
-          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition shadow-sm">
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-            </svg>
-            <span>Subir CSV</span>
-            <input type="file" id="csv-file-input" accept=".csv" class="hidden">
-          </label>
 
           <!-- Button Ficha de Centro -->
           <button id="btn-open-ficha" title="Generar e imprimir ficha ejecutiva de establecimiento" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition shadow-sm">
@@ -626,9 +624,6 @@
         <button data-tab="tab-simulador" onclick="switchTab('tab-simulador')" class="tab-btn py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center space-x-2">
           <span>💰 Financiamiento Per Cápita</span>
         </button>
-        <button data-tab="tab-datos" onclick="switchTab('tab-datos')" class="tab-btn py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center space-x-2">
-          <span>📋 Explorador de Datos</span>
-        </button>
       </div>
 
       <!-- TAB 1: Comparativa y Centros de Salud -->
@@ -784,7 +779,7 @@
           <button type="button" onclick="switchTab('tab-familias')" class="mt-4 w-full py-2.5 px-3.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold flex items-center justify-between transition border border-blue-200/60 dark:border-blue-800/60 group">
             <span class="flex items-center space-x-2">
               <span>👨‍👩‍👧‍👦</span>
-              <span>Ver Familias por Sector y Descargar Información Detallada</span>
+              <span>Ver Estadísticas Agregadas de Familias por Sector</span>
             </span>
             <span class="group-hover:translate-x-1 transition-transform">→</span>
           </button>
@@ -1631,24 +1626,17 @@
                 Familias y Fichas Familiares por Sector Territorial
               </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">
-                Estructura de hogares, caracterización demográfica de integrantes y descarga de nóminas territoriales
+                Estimación estadística agregada de hogares por sector territorial (sin exposición de registros individuales)
               </p>
             </div>
 
-            <!-- Primary Download Actions -->
+            <!-- Primary Download Action (Aggregated Summary Only) -->
             <div class="flex flex-wrap items-center gap-2.5">
-              <button type="button" id="btn-download-familias-detalle" onclick="exportDetailedFamiliesCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition flex items-center space-x-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                </svg>
-                <span>Descargar Detalle Familias e Integrantes (CSV)</span>
-              </button>
-
-              <button type="button" id="btn-download-familias-recuento" onclick="exportRecuentoFamiliasCSV()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1.5 shadow-sm">
+              <button type="button" id="btn-download-familias-recuento" onclick="exportRecuentoFamiliasCSV()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition flex items-center space-x-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
-                <span>Descargar Recuento Resumen (CSV)</span>
+                <span>Descargar Recuento Agregado por Sector (CSV)</span>
               </button>
             </div>
           </div>
@@ -1735,245 +1723,21 @@
           </div>
         </div>
 
-        <!-- Visor Interactivo de Familias y sus Integrantes -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-                <span>Nómina Detallada de Familias e Integrantes</span>
-                <span id="visor-familias-count-badge" class="px-2 py-0.5 rounded-full text-xs font-mono bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                  0 familias
-                </span>
-              </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                Explora cada ficha familiar con su composición, roles, parentesco y datos de salud
+        <!-- Política de Privacidad y Protección de Datos -->
+        <div class="bg-emerald-50/70 dark:bg-emerald-950/30 rounded-2xl p-5 border border-emerald-200/80 dark:border-emerald-800/70">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 text-lg">
+              🔒
+            </div>
+            <div class="space-y-1">
+              <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                Protección de Datos Personales Activa (Ley 19.628 / Ley 21.719)
+              </h4>
+              <p class="text-xs text-emerald-800/90 dark:text-emerald-300/90 leading-relaxed">
+                Para resguardar la confidencialidad de los usuarios inscritos en la Red de Salud Municipal de Lampa, este portal web opera exclusivamente con un <strong>cubo estadístico agregado y anonimizado</strong>: no publica archivos con microdatos individuales, no almacena RUT, nombres, fichas familiares ni edades exactas, agrupa categorías minoritarias (&lt;10 personas) para impedir re-identificación, y restringe las descargas únicamente a resúmenes agregados por sector.
               </p>
             </div>
-
-            <!-- Visor Controls -->
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <div class="flex items-center space-x-1.5">
-                <span class="text-slate-500 font-medium">Sector:</span>
-                <select id="select-visor-familias-sector" onchange="onVisorSectorChange()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 dark:text-slate-200">
-                  <option value="ALL">Todos los Sectores</option>
-                </select>
-              </div>
-
-              <div class="relative min-w-[200px]">
-                <input type="text" id="input-search-familias" oninput="onVisorSearchInput()" placeholder="Buscar por Nº de ficha, sector, rol, tramo..." class="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500">
-                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-              </div>
-
-              <button type="button" onclick="exportDetailedFamiliesCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition flex items-center space-x-1 shadow-sm">
-                <span>📥 Descargar Detalle (CSV)</span>
-              </button>
-            </div>
           </div>
-
-          <!-- Cards Container of Families & Members -->
-          <div id="visor-familias-container" class="space-y-3">
-            <!-- Dynamically populated -->
-          </div>
-
-          <!-- Visor Pagination -->
-          <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
-            <span id="visor-familias-pagination-info" class="text-slate-500 font-medium">Mostrando 0 familias</span>
-            <div class="flex items-center space-x-2">
-              <button type="button" id="btn-fam-prev" onclick="changeVisorPage(-1)" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition font-medium">← Anterior</button>
-              <span id="visor-familias-page-num" class="font-mono font-bold text-slate-700 dark:text-slate-300">1 / 1</span>
-              <button type="button" id="btn-fam-next" onclick="changeVisorPage(1)" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition font-medium">Siguiente →</button>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- TAB 5: Explorador de Datos y Exportación -->
-      <div id="tab-datos" class="tab-content hidden space-y-4">
-        
-        <!-- Table Controls & Search Bar -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-          
-          <div class="flex items-center space-x-3 w-full sm:w-auto flex-1 max-w-md">
-            <div class="relative w-full">
-              <input type="text" id="table-search-input" placeholder="Buscar por centro, nacionalidad, sector, tramo..." class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-slate-100">
-              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-              </svg>
-            </div>
-          </div>
-
-          <div class="flex items-center space-x-3 text-xs">
-            <div class="flex items-center space-x-1.5">
-              <span class="text-slate-500 font-medium">Filas por página:</span>
-              <select id="table-page-size" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 font-semibold text-slate-700 dark:text-slate-200">
-                <option value="15">15</option>
-                <option value="25" selected>25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-              </select>
-            </div>
-
-            <!-- Export to CSV Button -->
-            <button id="btn-export-csv" onclick="exportFilteredCSV()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
-              <span>Exportar Selección (CSV)</span>
-            </button>
-
-            <!-- Export Detailed Families Button -->
-            <button id="btn-export-familias-csv" onclick="exportDetailedFamiliesCSV()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-              </svg>
-              <span>Descargar Familias e Integrantes (CSV)</span>
-            </button>
-          </div>
-
-        </div>
-
-        <!-- Dynamic Data Table -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 dark:bg-slate-800/80 uppercase font-bold text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
-                <tr>
-                  <th class="px-3.5 py-3">Año</th>
-                  <th class="px-3.5 py-3">Establecimiento</th>
-                  <th class="px-3.5 py-3">Sector</th>
-                  <th class="px-3.5 py-3">Género</th>
-                  <th class="px-3.5 py-3 text-right">Edad</th>
-                  <th class="px-3.5 py-3 text-center">Tramo</th>
-                  <th class="px-3.5 py-3">Nacionalidad</th>
-                  <th class="px-3.5 py-3">Etnia</th>
-                  <th class="px-3.5 py-3 text-center">PRAIS</th>
-                  <th class="px-3.5 py-3 text-center">Discapacidad</th>
-                  <th class="px-3.5 py-3 text-center">Cuidador</th>
-                </tr>
-              </thead>
-              <tbody id="raw-data-table-body" class="divide-y divide-slate-100 dark:divide-slate-800">
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td class="px-3.5 py-2.5 font-mono font-semibold">2027</td>
-                  <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="Posta de Salud Rural Juan Pablo II de Lampa">Posta de Salud Rural Juan Pablo II de Lampa</td>
-                  <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Sin Datos</td>
-                  <td class="px-3.5 py-2.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300">MUJER</span></td>
-                  <td class="px-3.5 py-2.5 text-right font-mono">15</td>
-                  <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">D</span></td>
-                  <td class="px-3.5 py-2.5">Chile</td>
-                  <td class="px-3.5 py-2.5 text-slate-500">No tiene</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td class="px-3.5 py-2.5 font-mono font-semibold">2027</td>
-                  <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="Posta de Salud Rural Juan Pablo II de Lampa">Posta de Salud Rural Juan Pablo II de Lampa</td>
-                  <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Sin Datos</td>
-                  <td class="px-3.5 py-2.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300">MUJER</span></td>
-                  <td class="px-3.5 py-2.5 text-right font-mono">37</td>
-                  <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">B</span></td>
-                  <td class="px-3.5 py-2.5">Chile</td>
-                  <td class="px-3.5 py-2.5 text-slate-500">No tiene</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td class="px-3.5 py-2.5 font-mono font-semibold">2027</td>
-                  <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="Posta de Salud Rural Juan Pablo II de Lampa">Posta de Salud Rural Juan Pablo II de Lampa</td>
-                  <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Sin Datos</td>
-                  <td class="px-3.5 py-2.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">HOMBRE</span></td>
-                  <td class="px-3.5 py-2.5 text-right font-mono">12</td>
-                  <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">D</span></td>
-                  <td class="px-3.5 py-2.5">Chile</td>
-                  <td class="px-3.5 py-2.5 text-slate-500">No tiene</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td class="px-3.5 py-2.5 font-mono font-semibold">2027</td>
-                  <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="Posta de Salud Rural Juan Pablo II de Lampa">Posta de Salud Rural Juan Pablo II de Lampa</td>
-                  <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Sin Datos</td>
-                  <td class="px-3.5 py-2.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300">MUJER</span></td>
-                  <td class="px-3.5 py-2.5 text-right font-mono">11</td>
-                  <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">D</span></td>
-                  <td class="px-3.5 py-2.5">Chile</td>
-                  <td class="px-3.5 py-2.5 text-slate-500">Otro (Especificar)</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td class="px-3.5 py-2.5 font-mono font-semibold">2027</td>
-                  <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="Posta de Salud Rural Juan Pablo II de Lampa">Posta de Salud Rural Juan Pablo II de Lampa</td>
-                  <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Sin Datos</td>
-                  <td class="px-3.5 py-2.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">HOMBRE</span></td>
-                  <td class="px-3.5 py-2.5 text-right font-mono">41</td>
-                  <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">D</span></td>
-                  <td class="px-3.5 py-2.5">Chile</td>
-                  <td class="px-3.5 py-2.5 text-slate-500">No tiene</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td class="px-3.5 py-2.5 font-mono font-semibold">2027</td>
-                  <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="Posta de Salud Rural Juan Pablo II de Lampa">Posta de Salud Rural Juan Pablo II de Lampa</td>
-                  <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Sin Datos</td>
-                  <td class="px-3.5 py-2.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">HOMBRE</span></td>
-                  <td class="px-3.5 py-2.5 text-right font-mono">69</td>
-                  <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">B</span></td>
-                  <td class="px-3.5 py-2.5">Chile</td>
-                  <td class="px-3.5 py-2.5 text-slate-500">No tiene</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td class="px-3.5 py-2.5 font-mono font-semibold">2027</td>
-                  <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="Posta de Salud Rural Juan Pablo II de Lampa">Posta de Salud Rural Juan Pablo II de Lampa</td>
-                  <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Sin Datos</td>
-                  <td class="px-3.5 py-2.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300">MUJER</span></td>
-                  <td class="px-3.5 py-2.5 text-right font-mono">25</td>
-                  <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">A</span></td>
-                  <td class="px-3.5 py-2.5">Chile</td>
-                  <td class="px-3.5 py-2.5 text-slate-500">No tiene</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                  <td class="px-3.5 py-2.5 font-mono font-semibold">2027</td>
-                  <td class="px-3.5 py-2.5 max-w-[200px] truncate" title="Posta de Salud Rural Juan Pablo II de Lampa">Posta de Salud Rural Juan Pablo II de Lampa</td>
-                  <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Sin Datos</td>
-                  <td class="px-3.5 py-2.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">HOMBRE</span></td>
-                  <td class="px-3.5 py-2.5 text-right font-mono">10</td>
-                  <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold font-mono bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">A</span></td>
-                  <td class="px-3.5 py-2.5">Chile</td>
-                  <td class="px-3.5 py-2.5 text-slate-500">No tiene</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                  <td class="px-3.5 py-2.5 text-center">-</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Pagination Bar -->
-          <div class="p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span id="table-pagination-info">Mostrando página 1 de 1</span>
-            <div class="flex items-center space-x-1.5">
-              <button id="btn-page-first" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40">«</button>
-              <button id="btn-page-prev" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40">‹ Anterior</button>
-              <span id="table-page-number" class="px-3 font-semibold text-slate-800 dark:text-slate-200 font-mono">1</span>
-              <button id="btn-page-next" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40">Siguiente ›</button>
-              <button id="btn-page-last" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40">»</button>
-            </div>
-          </div>
-
         </div>
 
       </div>
@@ -1987,7 +1751,7 @@
           Observatorio de Población Validada FONASA • Red de Salud Municipal de Lampa
         </p>
         <p class="text-[11px] text-slate-400">
-          Fuente de datos: Google Sheets Oficial FONASA • Procesos 2026 y 2027
+          🔒 Portal Estadístico Anonimizado • Cero Microdatos Individuales (Ley 21.719) • Procesos 2026 y 2027
         </p>
       </div>
     </footer>
@@ -2056,6 +1820,6 @@
   </div>
 
     <!-- Application Logic Script -->
-  <script src="app.js?v=20261202_1030"></script>
+  <script src="app.js?v=20261202_1225"></script>
 </body>
 </html>

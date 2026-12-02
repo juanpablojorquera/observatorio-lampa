@@ -97,12 +97,11 @@
       "sectors": {
         "Amarillo": 16193,
         "Verde": 6716,
-        "Sin Datos": 35480,
+        "Sin Datos": 35482,
         "Azul": 16597,
         "Sala Neurodiversa": 65,
         "Sector 1": 6707,
-        "Sector 2": 7276,
-        "Lila": 2
+        "Sector 2": 7276
       },
       "migrantes": 8934,
       "discapacidad": 1283,
@@ -117,7 +116,7 @@
         "Ecuador": 446,
         "Peru": 1070,
         "Colombia": 868,
-        "Togo": 1,
+        "Otras Nacionalidades (<10)": 39,
         "Bolivia": 618,
         "Mexico": 5,
         "Brasil": 16,
@@ -125,35 +124,11 @@
         "Dominica": 27,
         "Paraguay": 22,
         "Republica Dominicana": 29,
-        "Brunei": 1,
         "Cuba": 48,
         "Chad": 11,
-        "Francia": 2,
-        "Uruguay": 3,
         "Nicaragua": 6,
-        "Zimbabwe": 1,
-        "No informado": 2,
-        "Vanuatu": 3,
-        "Surinam": 2,
-        "Italia": 2,
-        "Republica Centroafricana": 1,
-        "Siria": 2,
         "España": 5,
-        "Tailandia": 1,
-        "Irán": 1,
-        "El Salvador": 3,
-        "Bután": 1,
-        "Austria": 1,
-        "Cabo Verde": 3,
-        "China": 4,
-        "Ucrania": 1,
-        "Honduras": 1,
-        "Filipinas": 1,
-        "Holanda": 1,
-        "Ashmore Y Cartier": 1,
-        "Vietnam": 1,
-        "Andorra": 1,
-        "Trinidad Y Tobago": 2
+        "China": 4
       },
       "etnias": {
         "No tiene": 65296,
@@ -171,7 +146,7 @@
         "No sabe": 18,
         "Yagán": 104,
         "Kawésqar": 35,
-        "Alacalufe": 2
+        "Otro Pueblo Originario (<10)": 2
       }
     },
     "2027": {
@@ -268,7 +243,7 @@
         "Centro Comunitario de Salud Familiar Sol de Septiembre": 7562
       },
       "sectors": {
-        "Sin Datos": 23951,
+        "Sin Datos": 23956,
         "Sector 1": 7277,
         "Sector A": 4140,
         "Sector 2": 7668,
@@ -276,9 +251,7 @@
         "Amarillo": 17319,
         "Sector B": 6615,
         "Verde": 7195,
-        "Sala Neurodiversa": 78,
-        "Lila": 4,
-        "Rojo": 1
+        "Sala Neurodiversa": 78
       },
       "migrantes": 11437,
       "discapacidad": 1328,
@@ -292,41 +265,20 @@
         "Chad": 9,
         "Colombia": 1129,
         "Mexico": 6,
-        "Vanuatu": 2,
-        "No informado": 3,
+        "Otras Nacionalidades (<10)": 37,
         "Venezuela": 5683,
         "Ecuador": 623,
         "Argentina": 115,
         "Brasil": 20,
         "Peru": 1407,
         "Bolivia": 883,
-        "Belice": 1,
         "Haiti": 1334,
         "Paraguay": 26,
-        "Irán": 1,
-        "Francia": 2,
         "Republica Dominicana": 38,
         "España": 7,
-        "India": 1,
         "Dominica": 36,
         "Cuba": 67,
-        "Uruguay": 3,
-        "Nicaragua": 8,
-        "Filipinas": 1,
-        "El Salvador": 3,
-        "Siria": 2,
-        "Honduras": 1,
-        "Italia": 2,
-        "Cabo Verde": 1,
-        "Ucrania": 1,
-        "Vietnam": 1,
-        "Trinidad Y Tobago": 2,
-        "Zimbabwe": 1,
-        "Togo": 1,
-        "Surinam": 2,
-        "Republica Centroafricana": 2,
-        "Estados Unidos De América": 3,
-        "Bélgica": 1
+        "Nicaragua": 8
       },
       "etnias": {
         "Sin Datos": 7660,
@@ -344,7 +296,7 @@
         "Quechua": 166,
         "Rapa Nui": 44,
         "Colla": 101,
-        "Alacalufe": 1
+        "Otro Pueblo Originario (<10)": 1
       }
     }
   }

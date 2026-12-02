@@ -5,10 +5,14 @@ Dashboard analítico web interactivo de alto rendimiento desarrollado en **HTML5
 
 ---
 
-## 🚀 Enlace de Datos en Vivo
-El dashboard se sincroniza automáticamente con la planilla oficial publicada en Google Sheets:
-* **URL Fuente:** `https://docs.google.com/spreadsheets/d/e/2PACX-1vQNvnBL8JmRnslsqopUX2KNx4uIgf887KyudrbCqwCXhCMyctxMH8phe0ZitiT2en6e4Rw5jSIySdVK/pub?gid=1673594557&single=true&output=csv`
-* **Registros totales procesados:** **181.276 registros individuales**
+## 🔒 Protección de Datos y Privacidad (Ley 19.628 / Ley 21.719)
+Este observatorio opera bajo una arquitectura de **Cero Microdatos Públicos**:
+* **Sin archivos individuales:** No se publican archivos `.csv` ni listados persona-por-persona.
+* **Cubo Estadístico Anonimizado (`data.js`):** Contiene exclusivamente conteos agregados multidimensionales sin RUT, sin nombres, sin fichas familiares y sin edades exactas (solo 18 grupos quinquenales oficiales).
+* **Supresión de categorías minoritarias:** Nacionalidades, etnias y sectores con menos de 10 personas se agrupan automáticamente para impedir cualquier intento de re-identificación.
+* **Descargas restringidas:** Deshabilitada la exportación individual de usuarios e integrantes; únicamente se permiten resúmenes agregados por sector e imágenes PNG de gráficos.
+
+* **Registros estadísticos consolidados:** **181.276 registros agregados**
   - **Proceso 2026:** 89.036 validados (Corte 30/09/2025)
   - **Proceso 2027:** 92.240 validados (Corte 30/09/2026)
   - **Crecimiento comunal:** **+3.204 inscritos (+3.60%)**
